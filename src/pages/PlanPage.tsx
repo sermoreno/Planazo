@@ -6,6 +6,8 @@ import { EmptyState } from '@/components/EmptyState'
 import { ItineraryView, type EditHandlers } from '@/components/ItineraryView'
 import { LoginForm } from '@/components/LoginForm'
 import { Modal } from '@/components/Modal'
+import { PinazoAvatar, PinazoChat } from '@/components/PinazoChat'
+import { openPinazo } from '@/lib/pinazo'
 import { PremiumNotice } from '@/components/PremiumNotice'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -132,11 +134,12 @@ export default function PlanPage() {
     <div className="mb-4 space-y-3">
       {it.agent_message && (
         <div className="flex gap-2 rounded-card bg-white p-3 text-[15px] shadow-soft">
-          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-coral text-xs font-extrabold text-noche" aria-hidden>P</span>
+          <PinazoAvatar className="h-9 w-9" />
           <div>
             <p>{it.agent_message}</p>
             <p className="mt-1 flex flex-wrap items-center gap-x-3 text-xs font-semibold text-noche-600">
               <span className="inline-flex items-center gap-1"><Sparkles className="h-3 w-3" aria-hidden />{it.source === 'ia' ? 'Generado con IA' : 'Planificador local (modo demo)'}</span>
+              <button onClick={() => openPinazo()} className="underline underline-offset-2">Pídele cambios a Pinazo</button>
               <Link to="/plan/nuevo" className="underline underline-offset-2">Empezar de nuevo</Link>
             </p>
           </div>
@@ -174,6 +177,7 @@ export default function PlanPage() {
   return (
     <>
       <ItineraryView it={it} edit={edit} toolbar={toolbar} onRain={() => adjust('rain')} />
+      <PinazoChat it={it} chatId={it.id} raised onApply={(next, change) => commit({ ...next, id: it.id, title: next.title || it.title }, change)} onUndo={undo} />
 
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-24 z-[1500] flex justify-center px-4 lg:bottom-6">
         <AnimatePresence>
