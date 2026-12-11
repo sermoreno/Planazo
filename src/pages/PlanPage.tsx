@@ -142,6 +142,11 @@ export default function PlanPage() {
           </div>
         </div>
       )}
+      {!it.agent_message && it.source === 'ia' && (
+        <p className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-semibold text-noche-600 shadow-soft">
+          <Sparkles className="h-3 w-3" aria-hidden />Generado con IA
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
         <Button onClick={() => request('save')} disabled={busy || saved} variant={saved ? 'outline' : 'default'} className="flex-1 sm:flex-none">
           {saved ? <><BookmarkCheck className="h-5 w-5" aria-hidden /> Guardado</> : <><Bookmark className="h-5 w-5" aria-hidden /> {it.status === 'saved' ? 'Guardar cambios' : 'Guardar'}</>}
