@@ -4,11 +4,22 @@ import { UserMenu } from '@/components/UserMenu'
 import { useUser } from '@/lib/store'
 import { cn } from '@/lib/utils'
 
+/** Isotipo de Planazo: una P que es a la vez un pin de mapa. */
+export function LogoMark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 64 64" className={className} aria-hidden>
+      <path fill="#FF6B4A" d="M16 50V24a19 19 0 1 1 15 18.57V50c0 4-4 9-7.5 12C20 59 16 54 16 50z" />
+      <circle cx="35" cy="24" r="7.5" fill="#FFF8F2" />
+      <circle cx="35" cy="24" r="3.2" fill="#1E2A4A" />
+    </svg>
+  )
+}
+
 /** compact: en móviles estrechos solo el círculo (deja sitio al nombre de quien tiene sesión). */
 export function Logo({ className, light, compact }: { className?: string; light?: boolean; compact?: boolean }) {
   return (
     <Link to="/" className={cn('flex items-center gap-2 text-xl font-extrabold tracking-tight', light ? 'text-white' : 'text-noche', className)} aria-label="Planazo, inicio">
-      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-coral text-noche">P</span>
+      <LogoMark className="h-8 w-8 shrink-0" />
       <span className={compact ? 'max-[419px]:sr-only' : 'max-[359px]:sr-only'}>Planazo</span>
     </Link>
   )
