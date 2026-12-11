@@ -1,0 +1,33 @@
+name: Diagnóstico del agente de IA
+# Muestra los registros de las últimas 24 h de la función generate-plan (respuestas y mensajes de error).
+# Usa el secreto SUPABASE_ACCESS_TOKEN. No muestra la clave de Anthropic ni el contenido de los planes.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/diagnostico-ia.yml', 'supabase/functions/**']
+permissions:
+  contents: read
+jobs:
+  logs:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF || 'kpxqpnqitloizfgusqnu' }}
+    steps:
+      - name: Esperar al despliegue de la función
+        if: github.event_name == 'push'
+        run: sleep 150
+      - name: Registros de generate-plan
+        run: |
+          start=$(date -u -d '-23 hours' +%Y-%m-%dT%H:%M:%SZ); end=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          q() {
+            curl -sS --fail-with-body --get "https://api.supabase.com/v1/projects/$PROJECT_REF/analytics/endpoints/logs" \
+              -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+              --data-urlencode "iso_timestamp_start=$start" --data-urlencode "iso_timestamp_end=$end" \
+              --data-urlencode "sql=$1"
+          }
+          echo "== Llamadas (estado HTTP) =="
+          q "select timestamp, log_attributes['response.status_code'] as status, log_attributes['request.method'] as method, log_attributes['execution_id'] as execution_id from logs where source = 'function_edge_logs' and log_attributes['request.path'] like '%generate-plan%' order by timestamp desc limit 30" | jq -r '.result[]? | [.timestamp, .method, .status, .execution_id] | @tsv' || true
+          echo; echo "== Mensajes de la función =="
+          q "select timestamp, event_message from logs where source = 'function_logs' order by timestamp desc limit 40" | jq -r '.result[]? | [.timestamp, (.event_message | tostring | .[0:600])] | @tsv' || true

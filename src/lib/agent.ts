@@ -45,7 +45,7 @@ export interface GenResult { it: Itinerary; message: string }
 
 /** Si la función no está desplegada o no tiene clave, se deja de intentar en esta visita (sin esperas extra). */
 let aiUnavailable = false
-const AI_TIMEOUT_MS = 35_000
+const AI_TIMEOUT_MS = 60_000
 
 /** Genera el plan con IA (Edge Function generate-plan, la clave vive en el servidor); si falla, planificador local. */
 export async function generatePlan(prefs: Preferences): Promise<GenResult> {
@@ -63,7 +63,11 @@ export async function generatePlan(prefs: Preferences): Promise<GenResult> {
         }
         const status = (error as { context?: { status?: number } } | null)?.context?.status
         if (status === 404 || status === 503) aiUnavailable = true // sin desplegar o sin ANTHROPIC_API_KEY
-        if (error) console.warn('[Planazo] IA no disponible, uso el planificador local', status ?? error)
+        if (error) {
+          // El cuerpo trae el motivo (p. ej. {"error":"LLM_ERROR","status":400,"type":"invalid_request_error"}): ayuda a diagnosticar.
+          const body = await (error as { context?: Response }).context?.text?.().catch(() => '')
+          console.warn('[Planazo] IA no disponible, uso el planificador local', status ?? '', body || String(error))
+        } else if (data) console.warn('[Planazo] IA sin paradas válidas, uso el planificador local', data)
       } catch (e) {
         console.warn('[Planazo] IA no disponible, uso el planificador local', e)
       } finally {
