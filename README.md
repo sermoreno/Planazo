@@ -56,13 +56,21 @@ VITE_SUPABASE_ANON_KEY=eyJ...
 - "Crear un plan desde aquí" usa ese punto como salida, así que el plan se queda en el pueblo; el título y el aviso de cómo llegar lo indican. Un plan normal (sin salida) sigue siendo solo de Madrid ciudad.
 - Al añadir lugares nuevos hay que volver a ejecutar `supabase/seed.sql` en Supabase; si no, guardar un plan con esos lugares falla.
 
-## Activar el agente de IA (Claude)
-Sin esto, la app usa el planificador local (mismo formato de salida).
+## Agente de IA (Claude)
+La web publicada usa el agente de IA por defecto (`VITE_AI_FUNCTION`, pon la variable del repositorio a `0` para apagarlo). La clave de Anthropic **nunca** va en el cliente: vive como secreto en la Edge Function `generate-plan` de Supabase.
+
+Para publicarla (una vez; después se vuelve a desplegar sola cuando cambia `supabase/functions/` en `main`):
+1. En GitHub → Settings → Secrets and variables → Actions → *New repository secret*, crea `SUPABASE_ACCESS_TOKEN` (supabase.com/dashboard/account/tokens) y `ANTHROPIC_API_KEY` (platform.claude.com → API keys).
+2. El workflow **"Publicar el agente de IA (Supabase)"** se ejecuta al llegar a `main`; también se puede lanzar a mano en Actions (*Run workflow*).
+
+O a mano con la CLI:
 ```bash
-supabase functions deploy generate-plan
 supabase secrets set ANTHROPIC_API_KEY=sk-ant-...
+supabase functions deploy generate-plan --no-verify-jwt
 ```
-La función (`supabase/functions/generate-plan`) solo ofrece a la IA lugares a menos de 14 km del punto de salida (o de Sol), usa el modelo `claude-opus-5-5` con salida JSON estricta y solo puede elegir lugares de la tabla `places`. Tiene activado el respaldo automático del servidor (`fallbacks: "default"`) por si el modelo rechaza una petición. Si la función falla o tarda más de 50 s, la app usa el planificador local.
+La función solo atiende a personas con sesión iniciada (así nadie gasta la clave desde fuera), solo ofrece a la IA lugares a menos de 14 km del punto de salida (o de Sol), usa el modelo `claude-opus-5-5` con salida JSON estricta y solo puede elegir lugares de la tabla `places`. Tiene activado el respaldo automático del servidor (`fallbacks: "default"`) por si el modelo rechaza una petición.
+
+**Respaldo:** sin sesión, si la función no está desplegada, no tiene clave, falla o tarda más de 35 s, la app usa el planificador local y el plan lo indica ("Planificador local" en vez de "Generado con IA"). Si la función no existe o no tiene clave, la app deja de intentarlo en esa visita para no hacer esperar.
 
 ## Estructura
 - `scripts/places.src.mjs` (40 lugares iniciales), `scripts/places.family.mjs` (ocio en familia y restaurantes de todo Madrid) y `scripts/places.escapadas.mjs` (31 sitios de las escapadas; los sitios para comer son zonas con varios restaurantes) → `node scripts/gen-seed.mjs` regenera `src/data/places.json`, `supabase/seed.sql` y `supabase/setup.sql`.

@@ -43,17 +43,33 @@ export function surprise(base: Preferences): Preferences {
 
 export interface GenResult { it: Itinerary; message: string }
 
-/** Genera el plan con IA si hay Supabase + Edge Function; si no (o si falla), con el planificador local. */
+/** Si la función no está desplegada o no tiene clave, se deja de intentar en esta visita (sin esperas extra). */
+let aiUnavailable = false
+const AI_TIMEOUT_MS = 35_000
+
+/** Genera el plan con IA (Edge Function generate-plan, la clave vive en el servidor); si falla, planificador local. */
 export async function generatePlan(prefs: Preferences): Promise<GenResult> {
-  // La función de IA se activa al desplegarla (VITE_AI_FUNCTION=1); mientras, planificador local sin esperas.
-  if (supabase && import.meta.env.VITE_AI_FUNCTION === '1') {
-    try {
+  // Activa por defecto; VITE_AI_FUNCTION=0 la apaga. La función solo atiende a personas con sesión.
+  if (supabase && import.meta.env.VITE_AI_FUNCTION !== '0' && !aiUnavailable) {
+    const { data: { session } } = await supabase.auth.getSession()
+    if (session) {
       const ctrl = new AbortController()
-      const t = setTimeout(() => ctrl.abort(), 50_000)
-      const { data, error } = await supabase.functions.invoke('generate-plan', { body: { prefs }, signal: ctrl.signal } as never)
-      clearTimeout(t)
-      if (!error && data?.slots?.length) return { it: fromAI(prefs, data.slots), message: data.message ?? '¡Aquí tienes tu plan!' }
-    } catch { /* fallback local */ }
+      const t = setTimeout(() => ctrl.abort(), AI_TIMEOUT_MS)
+      try {
+        const { data, error } = await supabase.functions.invoke('generate-plan', { body: { prefs }, signal: ctrl.signal } as never)
+        if (!error && data?.slots?.length) {
+          const it = fromAI(prefs, data.slots)
+          if (it.slots.length) return { it, message: data.message ?? '¡Aquí tienes tu plan!' }
+        }
+        const status = (error as { context?: { status?: number } } | null)?.context?.status
+        if (status === 404 || status === 503) aiUnavailable = true // sin desplegar o sin ANTHROPIC_API_KEY
+        if (error) console.warn('[Planazo] IA no disponible, uso el planificador local', status ?? error)
+      } catch (e) {
+        console.warn('[Planazo] IA no disponible, uso el planificador local', e)
+      } finally {
+        clearTimeout(t)
+      }
+    }
   }
   await new Promise((r) => setTimeout(r, 900)) // da tiempo a ver el skeleton
   const it = generateLocal(prefs)
