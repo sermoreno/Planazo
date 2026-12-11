@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { ChevronDown, LogOut, Map as MapIcon, ShieldCheck, UserRound } from 'lucide-react'
+import { ChevronDown, Crown, LogOut, Map as MapIcon, ShieldCheck, UserRound } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { isAdmin, ROLE_LABEL, signOut, type User } from '@/lib/auth'
@@ -68,6 +68,7 @@ export function UserMenu({ user, light }: { user: User; light?: boolean }) {
             <div className="border-t border-noche/5 pt-1">
               <Link role="menuitem" to="/cuenta" className={item}><UserRound className="h-5 w-5 text-noche-600" aria-hidden /> Mi cuenta</Link>
               <Link role="menuitem" to="/mis-planes" className={item}><MapIcon className="h-5 w-5 text-noche-600" aria-hidden /> Mis planes</Link>
+              <Link role="menuitem" to="/precios" className={item}><Crown className="h-5 w-5 text-noche-600" aria-hidden /> Precios y suscripciones</Link>
               {isAdmin(user) && <Link role="menuitem" to="/admin" className={item}><ShieldCheck className="h-5 w-5 text-noche-600" aria-hidden /> Panel de administración</Link>}
             </div>
             <div className="mt-1 border-t border-noche/5 pt-1">
