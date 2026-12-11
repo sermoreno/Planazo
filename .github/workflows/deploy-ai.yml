@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.6.0
       - name: Comprobar secretos
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -34,7 +34,8 @@ jobs:
       - name: Guardar la clave de Anthropic en Supabase
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: supabase secrets set --project-ref "$PROJECT_REF" ANTHROPIC_API_KEY="$ANTHROPIC_API_KEY"
+        run: supabase secrets set --remote="$PROJECT_REF" --yes ANTHROPIC_API_KEY="$ANTHROPIC_API_KEY"
+      # --yes: sin terminal la CLI no puede pedir confirmación. --use-api: empaqueta en Supabase, sin Docker.
       # La función comprueba la sesión ella misma (auth.getUser), así que no depende de la verificación JWT de la pasarela.
       - name: Desplegar generate-plan
-        run: supabase functions deploy generate-plan --project-ref "$PROJECT_REF" --no-verify-jwt
+        run: supabase functions deploy generate-plan --remote="$PROJECT_REF" --yes --use-api --no-verify-jwt
