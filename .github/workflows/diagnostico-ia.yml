@@ -28,6 +28,6 @@ jobs:
               --data-urlencode "sql=$1"
           }
           echo "== Llamadas (estado HTTP) =="
-          q "select timestamp, log_attributes['response.status_code'] as status, log_attributes['request.method'] as method, log_attributes['execution_id'] as execution_id from logs where source = 'function_edge_logs' and log_attributes['request.path'] like '%generate-plan%' order by timestamp desc limit 30" | jq -r '.result[]? | [.timestamp, .method, .status, .execution_id] | @tsv' || true
+          q "select timestamp, event_message, log_attributes['response.status_code'] as status from logs where source = 'function_edge_logs' order by timestamp desc limit 30" | jq -r '.result[]? | [.timestamp, .status, (.event_message | tostring | .[0:200])] | @tsv' || true
           echo; echo "== Mensajes de la función =="
           q "select timestamp, event_message from logs where source = 'function_logs' order by timestamp desc limit 40" | jq -r '.result[]? | [.timestamp, (.event_message | tostring | .[0:600])] | @tsv' || true

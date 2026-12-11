@@ -70,20 +70,34 @@ function kmBetween(a: { lat: number; lng: number }, b: { lat: number; lng: numbe
   return 12742 * Math.asin(Math.sqrt(h))
 }
 
+/** Clave pública del proyecto: la nueva (SUPABASE_PUBLISHABLE_KEYS) si existe; si no, la antigua (SUPABASE_ANON_KEY)
+ *  o la que manda el navegador en la cabecera apikey. Con las claves antiguas desactivadas, SUPABASE_ANON_KEY no sirve. */
+function publicKey(req: Request): string {
+  try {
+    const keys = JSON.parse(Deno.env.get('SUPABASE_PUBLISHABLE_KEYS') ?? '{}') as Record<string, string>
+    const k = keys.default ?? Object.values(keys)[0]
+    if (k) return k
+  } catch { /* formato inesperado: se usa la siguiente opción */ }
+  return Deno.env.get('SUPABASE_ANON_KEY') || req.headers.get('apikey') || ''
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } })
   try {
     // Solo personas con sesión: evita que cualquiera gaste la clave de la IA llamando a la función.
-    const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!)
+    const sb = createClient(Deno.env.get('SUPABASE_URL')!, publicKey(req))
     const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '')
-    const { data: auth } = token ? await sb.auth.getUser(token) : { data: { user: null } }
-    if (!auth.user) return json({ error: 'LOGIN_REQUIRED' }, 401)
+    const { data: auth, error: authError } = token ? await sb.auth.getUser(token) : { data: { user: null }, error: null }
+    if (!auth.user) {
+      console.warn('generate-plan: sin sesión válida', token ? authError?.message ?? 'token rechazado' : 'sin token')
+      return json({ error: 'LOGIN_REQUIRED' }, 401)
+    }
 
     const { prefs } = (await req.json()) as { prefs: Prefs }
     prefs.mood = String(prefs.mood ?? '').slice(0, 500)
     const apiKey = Deno.env.get('ANTHROPIC_API_KEY')
-    if (!apiKey) return json({ error: 'NO_LLM_KEY' }, 503)
+    if (!apiKey) { console.error('generate-plan: falta el secreto ANTHROPIC_API_KEY'); return json({ error: 'NO_LLM_KEY' }, 503) }
 
     const { data, error } = await sb.from('places').select('id,name,category,neighborhood,lat,lng,price_level,avg_cost_eur,avg_duration_min,opening_hours,indoor,tags')
     if (error) throw error
