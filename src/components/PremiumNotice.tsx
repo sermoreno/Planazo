@@ -19,7 +19,7 @@ export function PremiumNotice({ onClose }: { onClose?: () => void }) {
           ))}
         </ul>
         <Button className="mt-4 w-full" onClick={() => setAsked(true)} disabled={asked}>{asked ? 'Te avisaremos cuando esté disponible' : 'Quiero Premium'}</Button>
-        <p className="mt-2 text-center text-xs text-white/70">Próximamente. Hoy no se cobra nada.</p>
+        <p className="mt-2 text-center text-xs text-white/70">Próximamente. Hoy no se cobra nada. <Link to="/precios" onClick={onClose} className="font-semibold underline underline-offset-2">Ver precios</Link></p>
       </div>
       <Button variant="outline" className="mt-3 w-full" asChild><Link to="/mis-planes" onClick={onClose}>Ir a Mis planes</Link></Button>
     </div>

@@ -44,6 +44,8 @@ export function Header() {
         <nav aria-label="Principal" className="flex items-center gap-0.5 sm:gap-1">
           <NavLink to="/explorar" className={link}>Explorar</NavLink>
           <NavLink to="/mis-planes" className={link}>Mis planes</NavLink>
+          {/* Con sesión, en móvil Precios va en el menú de la cuenta para dejar sitio al nombre */}
+          <NavLink to="/precios" className={(a) => cn(link(a), user && 'max-sm:hidden')}>Precios</NavLink>
           {user ? <div className="ml-0.5 sm:ml-1"><UserMenu user={user} light={overPhoto} /></div> : <NavLink to="/entrar" className={link}>Entrar</NavLink>}
         </nav>
       </div>
