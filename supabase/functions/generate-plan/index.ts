@@ -102,7 +102,8 @@ ${prefs.constraints.rain ? '- Puede llover: prioriza sitios a cubierto.\n' : ''}
 Lugares disponibles (JSON; opening_hours por día sat/sun, coste en € por persona):
 ${JSON.stringify(list.map((x) => ({ id: x.id, name: x.name, cat: x.category, barrio: x.neighborhood, lat: x.lat, lng: x.lng, coste: x.avg_cost_eur, min: x.avg_duration_min, horario: x.opening_hours, cubierto: x.indoor, tags: x.tags })))}`
 
-    const client = new Anthropic({ apiKey })
+    const client = new Anthropic({ apiKey, maxRetries: 1, timeout: 110_000 })
+    const t0 = Date.now()
     const res = await client.beta.messages.parse({
       model: 'claude-opus-5-5',
       max_tokens: 16000,
@@ -112,16 +113,28 @@ ${JSON.stringify(list.map((x) => ({ id: x.id, name: x.name, cat: x.category, bar
       system: SYSTEM,
       messages: [{ role: 'user', content: user }],
     })
-    if (res.stop_reason === 'refusal' || !res.parsed_output) return json({ error: 'NO_PLAN' }, 502)
+    console.log(`generate-plan: ${res.model} ${res.stop_reason} en ${Date.now() - t0} ms, ${res.usage.output_tokens} tokens de salida`)
+    if (res.stop_reason === 'refusal' || !res.parsed_output) {
+      console.error('generate-plan: sin plan', res.stop_reason)
+      return json({ error: 'NO_PLAN', stop_reason: res.stop_reason }, 502)
+    }
 
     // Validación: solo ids de la tabla, sin repetidos.
     const ids = new Set(list.map((x) => x.id))
     const seen = new Set<string>()
     const slots = res.parsed_output.slots.filter((s) => ids.has(s.place_id) && !seen.has(s.place_id) && seen.add(s.place_id))
-    if (!slots.length) return json({ error: 'NO_PLAN' }, 502)
+    if (!slots.length) {
+      console.error('generate-plan: ningún place_id válido', res.parsed_output.slots.map((x) => x.place_id))
+      return json({ error: 'NO_PLAN', reason: 'INVALID_PLACES' }, 502)
+    }
     return json({ slots, message: res.parsed_output.message, source: 'ia' })
   } catch (e) {
-    console.error(e)
+    console.error('generate-plan: error', e)
+    // Errores de la API de Anthropic: se devuelve solo el tipo (sin el mensaje completo) para poder diagnosticar desde la consola.
+    if (e instanceof Anthropic.APIError) {
+      const msg = String(e.message ?? '')
+      return json({ error: 'LLM_ERROR', status: e.status ?? null, type: (e.error as { error?: { type?: string } } | undefined)?.error?.type ?? e.name, credit: /credit balance/i.test(msg) }, 502)
+    }
     return json({ error: 'INTERNAL' }, 500) // el detalle queda en los logs, no se envía al navegador
   }
 })

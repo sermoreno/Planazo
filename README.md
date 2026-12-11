@@ -70,7 +70,7 @@ supabase functions deploy generate-plan --no-verify-jwt
 ```
 La función solo atiende a personas con sesión iniciada (así nadie gasta la clave desde fuera), solo ofrece a la IA lugares a menos de 14 km del punto de salida (o de Sol), usa el modelo `claude-opus-5-5` con salida JSON estricta y solo puede elegir lugares de la tabla `places`. Tiene activado el respaldo automático del servidor (`fallbacks: "default"`) por si el modelo rechaza una petición.
 
-**Respaldo:** sin sesión, si la función no está desplegada, no tiene clave, falla o tarda más de 35 s, la app usa el planificador local y el plan lo indica ("Planificador local" en vez de "Generado con IA"). Si la función no existe o no tiene clave, la app deja de intentarlo en esa visita para no hacer esperar.
+**Respaldo:** sin sesión, si la función no está desplegada, no tiene clave, falla o tarda más de 60 s, la app usa el planificador local y el plan lo indica ("Planificador local" en vez de "Generado con IA"). Si la función no existe o no tiene clave, la app deja de intentarlo en esa visita para no hacer esperar.
 
 ## Estructura
 - `scripts/places.src.mjs` (40 lugares iniciales), `scripts/places.family.mjs` (ocio en familia y restaurantes de todo Madrid) y `scripts/places.escapadas.mjs` (31 sitios de las escapadas; los sitios para comer son zonas con varios restaurantes) → `node scripts/gen-seed.mjs` regenera `src/data/places.json`, `supabase/seed.sql` y `supabase/setup.sql`.

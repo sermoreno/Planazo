@@ -56,7 +56,7 @@ export async function saveItinerary(it: Itinerary): Promise<Itinerary> {
   const days: Day[] = p.day === 'both' ? ['sat', 'sun'] : [p.day]
   const { data: pref, error: e1 } = await supabase.from('preferences').insert({
     user_id: me.id, date_range: `[${nextDate(days[0])},${nextDate(days[days.length - 1])}]`, companions: p.companions, budget_pp: p.budget,
-    pace: p.pace, interests: p.interests, mood_text: p.mood, constraints: { ...p.constraints, day: p.day },
+    pace: p.pace, interests: p.interests, mood_text: p.mood, constraints: { ...p.constraints, day: p.day, source: it.source }, // source: para seguir mostrando "Generado con IA" al volver a abrirlo
   }).select('id').single()
   if (e1) throw e1
   const row = { id: it.id, user_id: me.id, preference_id: pref.id, title: it.title, plan_date: nextDate(days[0]), total_cost: it.slots.reduce((a, s) => a + s.est_cost, 0), status: 'saved', share_slug: it.share_slug, is_public: it.is_public }
@@ -141,15 +141,16 @@ function fromShared(r: SharedRow): Itinerary {
 // ---------- mapeo de filas ----------
 interface Row {
   id: string; title: string; created_at: string; status: 'draft' | 'saved'; share_slug: string | null; is_public: boolean
-  preferences: { companions: Preferences['companions']; budget_pp: number; pace: Preferences['pace']; interests: Preferences['interests']; mood_text: string; constraints: Preferences['constraints'] & { day?: Preferences['day'] } } | null
+  preferences: { companions: Preferences['companions']; budget_pp: number; pace: Preferences['pace']; interests: Preferences['interests']; mood_text: string; constraints: Preferences['constraints'] & { day?: Preferences['day']; source?: Itinerary['source'] } } | null
   itinerary_items: { id: string; place_id: string; position: number; day?: Day; start_time: string; end_time: string; reason: string; est_cost: number; travel_min_from_prev: number | null; verify_note: string }[]
 }
 function fromRow(r: Row): Itinerary {
   const pr = r.preferences
-  const prefs: Preferences = { day: pr?.constraints?.day ?? 'sat', companions: pr?.companions ?? null, budget: Number(pr?.budget_pp ?? 60), pace: pr?.pace ?? 'equilibrado', interests: pr?.interests ?? [], mood: pr?.mood_text ?? '', constraints: pr?.constraints ?? {} }
+  const { day, source, ...constraints } = pr?.constraints ?? {}
+  const prefs: Preferences = { day: day ?? 'sat', companions: pr?.companions ?? null, budget: Number(pr?.budget_pp ?? 60), pace: pr?.pace ?? 'equilibrado', interests: pr?.interests ?? [], mood: pr?.mood_text ?? '', constraints }
   const slots: Slot[] = [...r.itinerary_items].sort((a, b) => a.position - b.position).map((i) => ({
     id: i.id, day: i.day ?? 'sat', place_id: i.place_id, start_time: i.start_time.slice(0, 5), end_time: i.end_time.slice(0, 5), title: '', reason: i.reason,
     est_cost: Number(i.est_cost), duration_min: toMin(i.end_time.slice(0, 5)) - toMin(i.start_time.slice(0, 5)), verify_note: i.verify_note, travel_min_from_prev: i.travel_min_from_prev,
   }))
-  return { id: r.id, title: r.title, prefs, slots, created_at: r.created_at, status: r.status, share_slug: r.share_slug, is_public: r.is_public, source: 'local' }
+  return { id: r.id, title: r.title, prefs, slots, created_at: r.created_at, status: r.status, share_slug: r.share_slug, is_public: r.is_public, source: source === 'ia' ? 'ia' : 'local' }
 }
