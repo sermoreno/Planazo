@@ -1,0 +1,40 @@
+name: Publicar el agente de IA (Supabase)
+# Despliega la Edge Function generate-plan y guarda la clave de Anthropic como secreto del servidor.
+# La clave nunca llega al navegador: solo vive en los secretos de GitHub y de Supabase.
+# Necesita dos secretos del repositorio (Settings → Secrets and variables → Actions):
+#   SUPABASE_ACCESS_TOKEN  → token personal de Supabase (supabase.com/dashboard/account/tokens)
+#   ANTHROPIC_API_KEY      → clave de la API de Anthropic (platform.claude.com → API keys)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['supabase/functions/**']
+permissions:
+  contents: read
+concurrency:
+  group: supabase-functions
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF || 'kpxqpnqitloizfgusqnu' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Comprobar secretos
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          [ -n "$SUPABASE_ACCESS_TOKEN" ] || { echo "::error::Falta el secreto SUPABASE_ACCESS_TOKEN"; exit 1; }
+          [ -n "$ANTHROPIC_API_KEY" ] || { echo "::error::Falta el secreto ANTHROPIC_API_KEY"; exit 1; }
+      - name: Guardar la clave de Anthropic en Supabase
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: supabase secrets set --project-ref "$PROJECT_REF" ANTHROPIC_API_KEY="$ANTHROPIC_API_KEY"
+      # La función comprueba la sesión ella misma (auth.getUser), así que no depende de la verificación JWT de la pasarela.
+      - name: Desplegar generate-plan
+        run: supabase functions deploy generate-plan --project-ref "$PROJECT_REF" --no-verify-jwt
