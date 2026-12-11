@@ -7,6 +7,7 @@ import Landing from '@/pages/Landing'
 import PlanPage from '@/pages/PlanPage'
 import NewPlan from '@/pages/NewPlan'
 import Credits from '@/pages/Credits'
+import Pricing from '@/pages/Pricing'
 import Explore from '@/pages/Explore'
 import MyPlans from '@/pages/MyPlans'
 import SharedPlan from '@/pages/SharedPlan'
@@ -29,7 +30,7 @@ export default function App() {
       <Header />
       <AuthEvents />
       <Routes>
-        {/* Públicas: portada, acceso, créditos y planes compartidos por enlace */}
+        {/* Públicas: portada, acceso, créditos, precios y planes compartidos por enlace */}
         <Route path="/" element={<Landing />} />
         <Route path="/entrar" element={<Login />} />
         <Route path="/registro" element={<Register />} />
@@ -37,6 +38,7 @@ export default function App() {
         <Route path="/restablecer" element={<ResetPassword />} />
         <Route path="/p/:share_slug" element={<SharedPlan />} />
         <Route path="/creditos" element={<Credits />} />
+        <Route path="/precios" element={<Pricing />} />
         {/* Privadas: piden sesión */}
         <Route path="/plan/nuevo" element={<RequireAuth><NewPlan /></RequireAuth>} />
         <Route path="/plan/:id" element={<RequireAuth><PlanPage /></RequireAuth>} />
