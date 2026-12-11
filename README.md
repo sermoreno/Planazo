@@ -59,9 +59,9 @@ VITE_SUPABASE_ANON_KEY=eyJ...
 ## Agente de IA (Claude)
 La web publicada usa el agente de IA por defecto (`VITE_AI_FUNCTION`, pon la variable del repositorio a `0` para apagarlo). La clave de Anthropic **nunca** va en el cliente: vive como secreto en la Edge Function `generate-plan` de Supabase.
 
-Para publicarla (una vez, y se vuelve a desplegar sola cuando cambia `supabase/functions/`):
+Para publicarla (una vez; después se vuelve a desplegar sola cuando cambia `supabase/functions/` en `main`):
 1. En GitHub → Settings → Secrets and variables → Actions → *New repository secret*, crea `SUPABASE_ACCESS_TOKEN` (supabase.com/dashboard/account/tokens) y `ANTHROPIC_API_KEY` (platform.claude.com → API keys).
-2. En Actions, ejecuta **"Publicar el agente de IA (Supabase)"** (*Run workflow*).
+2. El workflow **"Publicar el agente de IA (Supabase)"** se ejecuta al llegar a `main`; también se puede lanzar a mano en Actions (*Run workflow*).
 
 O a mano con la CLI:
 ```bash
