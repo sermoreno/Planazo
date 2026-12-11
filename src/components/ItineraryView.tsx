@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { AlertTriangle, ChevronDown, ChevronUp, Clock, ExternalLink, Footprints, MapPin, RefreshCw, TrainFront, Trash2, Wallet } from 'lucide-react'
+import { ChevronDown, ChevronUp, Clock, ExternalLink, Footprints, MapPin, RefreshCw, TrainFront, Trash2, Wallet } from 'lucide-react'
 import { forwardRef, useEffect, useMemo, useRef, useState } from 'react'
 import { MapView } from './MapView'
 import { PlanWeather, StopWeather, type PlanWxSummary } from './Weather'
@@ -228,9 +228,6 @@ const StopCard = forwardRef<HTMLDivElement, { slot: Slot; n: number; active: boo
               <StopWeather wx={wx} indoor={p.indoor} />
             </div>
             <p className="mt-3 text-[15px] leading-relaxed"><span className="font-bold">Por qué encaja: </span>{slot.reason.replace(/^Encaja porque /, '')}</p>
-            <p className="mt-2 flex items-start gap-1.5 rounded-xl bg-[#FFF4D6] px-3 py-2 text-[13px] font-medium text-[#6B4E00]">
-              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden /> Confirma horario y precio. {p.is_verified ? '' : 'Dato no verificado.'}
-            </p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               {edit && (
                 <>
