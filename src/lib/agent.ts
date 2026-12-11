@@ -81,14 +81,19 @@ export async function generatePlan(prefs: Preferences): Promise<GenResult> {
   return { it, message: n ? `Te he preparado ${n} paradas cerca unas de otras, dentro de tu presupuesto. Revisa horarios y precios antes de salir.` : 'No he encontrado lugares abiertos con esas condiciones. Prueba a subir el presupuesto o cambiar el día.' }
 }
 
-function fromAI(prefs: Preferences, raw: Omit<Slot, 'id' | 'travel_min_from_prev'>[]): Itinerary {
+/** Convierte paradas que vienen de la IA (solo lugares conocidos) en slots con traslados a pie. */
+export function slotsFromRaw(raw: Omit<Slot, 'id' | 'travel_min_from_prev'>[]): Slot[] {
   const valid = raw.filter((s) => getPlace(s.place_id))
-  const slots: Slot[] = valid.map((s, i) => {
+  return valid.map((s, i) => {
     const prev = valid[i - 1]
     const p = getPlace(s.place_id)!
     const travel = prev && prev.day === s.day ? walkMinutes(distanceKm(getPlace(prev.place_id)!, p)) : null
     return { ...s, id: uid(), title: p.name, duration_min: s.duration_min || toMin(s.end_time) - toMin(s.start_time), travel_min_from_prev: travel }
   })
+}
+
+function fromAI(prefs: Preferences, raw: Omit<Slot, 'id' | 'travel_min_from_prev'>[]): Itinerary {
+  const slots = slotsFromRaw(raw)
   return { id: uid(), title: titleFor(prefs, townOf(slots)), prefs, slots, created_at: new Date().toISOString(), status: 'draft', share_slug: null, is_public: false, source: 'ia' }
 }
 

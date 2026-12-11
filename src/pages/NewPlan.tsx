@@ -3,6 +3,7 @@ import { ArrowRight, Loader2, MapPin, Shuffle, Sparkles, Umbrella } from 'lucide
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { PhotoBackdrop } from '@/components/PhotoBackdrop'
+import { PinazoAvatar } from '@/components/PinazoChat'
 import { DayForecast, WeatherCredit } from '@/components/Weather'
 import { heroPhotos } from '@/lib/photos'
 import { Button } from '@/components/ui/button'
@@ -123,9 +124,9 @@ export default function NewPlan() {
           <AnimatePresence initial={false}>
             {msgs.map((m, i) => (
               <motion.li key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={cn('flex', m.role === 'user' && 'justify-end')}>
-                {m.role === 'assistant' && <span className="mr-2 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-coral text-sm font-extrabold text-noche" aria-hidden>P</span>}
+                {m.role === 'assistant' && <PinazoAvatar className="mr-2 h-9 w-9" />}
                 <p className={cn('max-w-[80%] rounded-2xl px-4 py-2.5 text-[15px]', m.role === 'assistant' ? 'rounded-tl-sm bg-white shadow-soft' : 'rounded-tr-sm bg-noche text-white')}>
-                  <span className="sr-only">{m.role === 'assistant' ? 'Planazo: ' : 'Tú: '}</span>{m.text}
+                  <span className="sr-only">{m.role === 'assistant' ? 'Pinazo: ' : 'Tú: '}</span>{m.text}
                 </p>
               </motion.li>
             ))}

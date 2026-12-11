@@ -1,3 +1,5 @@
+import { PinazoAvatar, PinazoChat } from '@/components/PinazoChat'
+import { openPinazo } from '@/lib/pinazo'
 import { Bookmark, Check, Crown, Footprints, Map as MapIcon, Minus } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -141,7 +143,11 @@ export default function Pricing() {
             </details>
           ))}
         </div>
+        <button onClick={() => openPinazo()} className="mt-4 inline-flex items-center gap-2 font-bold underline underline-offset-2">
+          <PinazoAvatar className="h-8 w-8" />¿Otra duda? Pregúntale a Pinazo
+        </button>
       </section>
+      <PinazoChat chatId="precios" />
     </main>
   )
 }

@@ -72,6 +72,14 @@ La función solo atiende a personas con sesión iniciada (así nadie gasta la cl
 
 **Respaldo:** sin sesión, si la función no está desplegada, no tiene clave, falla o tarda más de 60 s, la app usa el planificador local y el plan lo indica ("Planificador local" en vez de "Generado con IA"). Si la función no existe o no tiene clave, la app deja de intentarlo en esa visita para no hacer esperar.
 
+## Pinazo, el asistente conversacional
+En la página de cada plan hay un botón con Pinazo (la mascota) que abre un chat para **replanificar hablando**: «empieza a llover», «vamos con niños», «tenemos 30 € por persona», «quita la segunda parada», «cambia la comida», «empezamos a las 11»... Pinazo cambia el plan, dice qué ha cambiado y cada cambio se puede deshacer. También resuelve dudas de la app y de Premium (también en `/precios`).
+
+- **Con IA:** Edge Function `pinazo-chat` (`supabase/functions/pinazo-chat`), con la misma clave `ANTHROPIC_API_KEY` en el servidor y el modelo `claude-opus-5-5` con salida JSON estricta. Recibe la conversación (últimos 12 mensajes), el plan, el tiempo de Open-Meteo y una lista de lugares cercanos de la tabla `places`; solo puede devolver lugares de esa lista, y la app vuelve a validarlos.
+- **Límite por persona:** 30 mensajes al día en Gratis y 150 en Premium (`consume_ai_quota`, migración `0005_pinazo_chat.sql`; ejecútala en el SQL Editor, es repetible). Al agotarlo, Pinazo sigue en modo básico hasta el día siguiente.
+- **Respaldo:** sin sesión, sin la función desplegada, sin cupo o si la IA falla o tarda más de 45 s, responde el asistente básico (`src/lib/pinazo.ts`), que entiende las peticiones más comunes y usa el planificador local. Los mensajes con IA llevan la etiqueta «IA».
+- Se despliega con el mismo workflow que `generate-plan`. A mano: `supabase functions deploy pinazo-chat --no-verify-jwt`.
+
 ## Estructura
 - `scripts/places.src.mjs` (40 lugares iniciales), `scripts/places.family.mjs` (ocio en familia y restaurantes de todo Madrid) y `scripts/places.escapadas.mjs` (31 sitios de las escapadas; los sitios para comer son zonas con varios restaurantes) → `node scripts/gen-seed.mjs` regenera `src/data/places.json`, `supabase/seed.sql` y `supabase/setup.sql`.
 - `src/lib/planner.ts` → planificador local (fallback de la IA): proximidad, presupuesto y horario.

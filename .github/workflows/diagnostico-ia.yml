@@ -1,5 +1,5 @@
 name: Diagnóstico del agente de IA
-# Muestra los registros de las últimas 24 h de la función generate-plan (respuestas y mensajes de error).
+# Muestra los registros de las últimas 24 h de las funciones generate-plan y pinazo-chat (respuestas y mensajes de error).
 # Usa el secreto SUPABASE_ACCESS_TOKEN. No muestra la clave de Anthropic ni el contenido de los planes.
 on:
   workflow_dispatch:
