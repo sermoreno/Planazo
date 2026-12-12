@@ -53,7 +53,7 @@ interface PlanIn {
   prefs: { day: Day | 'both'; companions: string | null; budget: number; pace: string | null; interests: string[]; mood: string; constraints: { rain?: boolean; startTime?: string; endTime?: string; origin?: { label: string; lat: number; lng: number } } }
   slots: { day: Day; start_time: string; end_time: string; place_id: string; est_cost: number }[]
 }
-interface Body { messages: { role: 'user' | 'assistant'; content: string }[]; plan: PlanIn | null; weather?: string | null; today?: string }
+interface Body { messages: { role: 'user' | 'assistant'; content: string }[]; plan: PlanIn | null; weather?: string | null; traffic?: string | null; today?: string }
 
 const SYSTEM = `Eres Pinazo, el asistente de Planazo (una app que propone planes de fin de semana en Madrid y su Comunidad según cómo quieres sentirte, tu tiempo y tu presupuesto). Eres la mascota de la marca: un pin de mapa simpático.
 
@@ -73,7 +73,7 @@ Qué puedes hacer:
    - Premium (precio provisional 4,99 €/mes, aún no se vende: en Precios se puede pulsar «Quiero Premium» para apuntarse, sin tarjeta): planes guardados ilimitados, planes de fin de semana completo e ideas nuevas cada viernes. Sin permanencia.
    - Guardar: botón Guardar del plan (pide cuenta). Compartir: botón Compartir, crea un enlace de solo lectura (WhatsApp incluido).
    - Botones del plan: "Más barato", "Más tranquilo", "Otra zona", "Plan B si llueve", y en cada parada "Cambiar" o quitar. "Deshacer" revierte el último cambio.
-   - El tiempo viene de Open-Meteo. Las rutas son a pie y estimadas.
+   - El tiempo viene de Open-Meteo. El tráfico en tiempo real, de los sensores del Ayuntamiento de Madrid (ciudad) y de las incidencias de la DGT (carreteras a las escapadas). Las rutas son a pie y estimadas.
 3. Si no hay plan, ayuda con dudas y anima a crear uno en "Crear plan".
 
 Límites:
@@ -170,7 +170,7 @@ Deno.serve(async (req) => {
 - Horario: ${plan.prefs.constraints.startTime ?? '10:30'}-${plan.prefs.constraints.endTime ?? '22:00'}${plan.prefs.constraints.rain ? ' · Prefiere sitios a cubierto' : ''}${plan.prefs.constraints.origin ? ` · Sale desde ${clip(plan.prefs.constraints.origin.label, 80)}` : ''}
 Paradas (en orden):
 ${plan.slots.map((s) => { const p = byId.get(s.place_id); return `- ${s.day} ${s.start_time}-${s.end_time} · ${p?.name ?? '¿?'} [id ${s.place_id}] · ${p?.category ?? ''} · ${s.est_cost} € · ${p?.indoor ? 'a cubierto' : 'al aire libre'}` }).join('\n')}
-${body.weather ? `\nTiempo previsto (Open-Meteo): ${clip(body.weather, 400)}\n` : ''}
+${body.weather ? `\nTiempo previsto (Open-Meteo): ${clip(body.weather, 400)}\n` : ''}${body.traffic ? `\n${clip(body.traffic, 600)}\nSi preguntan por el tráfico o cómo ir, úsalo: menciona la carretera (p. ej. «la A-3 está cargada») y propone salir antes o ir en tren/bus si hay retenciones o accidentes. Si el plan no es hoy, aclara que es el tráfico de ahora.\n` : ''}
 Lugares disponibles (JSON; horario por día sat/sun, coste en € por persona):
 ${JSON.stringify(list.map((x) => ({ id: x.id, name: x.name, cat: x.category, barrio: x.neighborhood, lat: +x.lat.toFixed(4), lng: +x.lng.toFixed(4), coste: x.avg_cost_eur, min: x.avg_duration_min, horario: x.opening_hours, cubierto: x.indoor, tags: x.tags })))}`
       : 'La persona no tiene ningún plan abierto ahora mismo (change debe ser none).'

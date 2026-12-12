@@ -50,7 +50,7 @@ interface AIResponse {
   suggestions: string[]; remaining: number | null
 }
 
-export async function askPinazo(history: ChatMsg[], it: Itinerary | null, weather: string | null): Promise<PinazoReply> {
+export async function askPinazo(history: ChatMsg[], it: Itinerary | null, weather: string | null, traffic: string | null = null): Promise<PinazoReply> {
   const text = history[history.length - 1]?.text ?? ''
   let notice: string | undefined
   if (supabase && import.meta.env.VITE_AI_FUNCTION !== '0' && !aiUnavailable) {
@@ -63,6 +63,7 @@ export async function askPinazo(history: ChatMsg[], it: Itinerary | null, weathe
           messages: history.slice(-12).map((m) => ({ role: m.role, content: m.text })),
           plan: it ? { title: it.title, prefs: it.prefs, slots: it.slots.map((s) => ({ day: s.day, start_time: s.start_time, end_time: s.end_time, place_id: s.place_id, est_cost: s.est_cost })) } : null,
           weather,
+          traffic,
           today: new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }),
         }
         const { data, error } = await supabase.functions.invoke('pinazo-chat', { body, signal: ctrl.signal } as never)
@@ -79,7 +80,7 @@ export async function askPinazo(history: ChatMsg[], it: Itinerary | null, weathe
     }
   }
   await new Promise((r) => setTimeout(r, 450)) // que se vea que Pinazo "escribe"
-  return { ...localReply(text, it, weather), notice }
+  return { ...localReply(text, it, weather, traffic), notice }
 }
 
 function fromAI(d: AIResponse, it: Itinerary | null): PinazoReply {
@@ -173,7 +174,7 @@ const FAQ: [RegExp, string, string[]][] = [
   [/deshac|volver atras|como estaba/, 'Arriba del plan tienes el botón «Deshacer» para volver al paso anterior. También aparece debajo de cada cambio que hago aquí.', []],
 ]
 
-export function localReply(raw: string, it: Itinerary | null, weather: string | null = null): Omit<PinazoReply, 'notice'> {
+export function localReply(raw: string, it: Itinerary | null, weather: string | null = null, traffic: string | null = null): Omit<PinazoReply, 'notice'> {
   const t = norm(raw)
   const ok = (text: string, next: Itinerary | null, fail: string, suggestions: string[] = []): Omit<PinazoReply, 'notice'> =>
     next && it ? { text, next, change: describeChange(it, next), suggestions, source: 'local' } : { text: fail, suggestions, source: 'local' }
@@ -184,6 +185,8 @@ export function localReply(raw: string, it: Itinerary | null, weather: string | 
 
   if (!it) return { text: 'Eso no lo sé responder en modo básico. Puedo ayudarte con Premium, guardar o compartir planes y tu cuenta. Y si quieres un plan, dale a «Crear plan» y luego me pides los cambios que quieras.', suggestions: STARTERS_HELP, source: 'local' }
 
+  if (/trafico|atasco|retencion|carretera|coche|conducir|aparcar|\b(a|m)-?\d/.test(t))
+    return { text: traffic ? `${traffic} ${/escapada|sentido|DGT|en tren/i.test(traffic) && /retenci|congesti|tráfico denso|accidente/.test(traffic) ? 'Mi consejo: sal antes o ve en transporte público.' : 'Lo tienes también en el itinerario y se actualiza cada pocos minutos.'}` : 'Ahora mismo no tengo datos de tráfico. Para Madrid uso los sensores del Ayuntamiento y para las escapadas las incidencias de la DGT; vuelve a preguntarme en un rato.', suggestions: ['Empieza a llover', 'Hazlo más barato'], source: 'local' }
   if (/tiempo|clima|calor|frio|temperatura|previsi/.test(t) && !/llov|lluvi|llueve/.test(t))
     return { text: weather ? `Según Open-Meteo: ${weather}. Tienes el detalle por parada en el itinerario. Si se tuerce, dime «empieza a llover» y busco sitios a cubierto.` : 'Tienes el tiempo de cada parada en el itinerario (viene de Open-Meteo). Si se tuerce, dime «empieza a llover» y busco sitios a cubierto.', suggestions: ['Empieza a llover'], source: 'local' }
   if (/llov|lluvi|llueve|mojar|paraguas|chubasc|tormenta/.test(t))

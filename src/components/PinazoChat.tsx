@@ -5,6 +5,8 @@ import { askPinazo, PINAZO_OPEN, STARTERS_HELP, STARTERS_PLAN, weatherSummary, w
 import type { Itinerary } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { useForecast } from '@/lib/weather'
+import { trafficSummary, usePlanTraffic } from '@/lib/traffic'
+import { townOf } from '@/lib/planner'
 
 const AVATAR = `${import.meta.env.BASE_URL}brand/pinazo-avatar.svg`
 
@@ -37,6 +39,7 @@ export function PinazoChat({ it, onApply, onUndo, chatId = 'ayuda', raised }: Pr
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
   const forecast = useForecast()
+  const traffic = usePlanTraffic(it, it ? townOf(it.slots) : undefined)
   const listRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const titleId = useId()
@@ -73,7 +76,7 @@ export function PinazoChat({ it, onApply, onUndo, chatId = 'ayuda', raised }: Pr
     const history: ChatMsg[] = [...msgs, { role: 'user', text: q, at: Date.now() }]
     setMsgs(history); setText(''); setSuggestions([]); setBusy(true)
     try {
-      const r = await askPinazo(history, it ?? null, weatherSummary(it, forecast))
+      const r = await askPinazo(history, it ?? null, weatherSummary(it, forecast), trafficSummary(it, traffic))
       const reply: ChatMsg = { role: 'assistant', text: r.text, source: r.source, change: r.next ? r.change : undefined, at: Date.now() }
       if (r.next && onApply) onApply(r.next, r.change ?? 'Plan actualizado')
       setMsgs((m) => [...m, ...(r.notice ? [{ role: 'assistant' as const, text: r.notice, source: 'local' as const }] : []), reply])

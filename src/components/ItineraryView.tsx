@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronDown, ChevronUp, Clock, ExternalLink, Footprints, MapPin, RefreshCw, TrainFront, Trash2, Wallet } from 'lucide-react'
 import { forwardRef, useEffect, useMemo, useRef, useState } from 'react'
 import { MapView } from './MapView'
+import { PlanTraffic, StopTraffic } from './Traffic'
 import { PlanWeather, StopWeather, type PlanWxSummary } from './Weather'
 import { Badge } from './ui/badge'
 import { Button } from './ui/button'
@@ -11,6 +12,7 @@ import { credit, placePhoto } from '@/lib/photos'
 import { ACCESS_NOTE, escapadaOf } from '@/lib/escapadas'
 import { totalCost, totalMinutes, townOf } from '@/lib/planner'
 import { walkingRoute } from '@/lib/routing'
+import { usePlanTraffic, type Level } from '@/lib/traffic'
 import type { Day, Itinerary, Place, Slot } from '@/lib/types'
 import { cn, DAY_LABEL, durationLabel, euros, toMin } from '@/lib/utils'
 import { dateFor, dayWx, HOT, hourWx, useForecast, wetHour, type Forecast, type HourWx } from '@/lib/weather'
@@ -67,6 +69,8 @@ export function ItineraryView({ it, edit, toolbar, onRain }: { it: Itinerary; ed
   const trip = escapadaOf(town)
   const forecast = useForecast(center?.lat, center?.lng)
   const weather = useMemo(() => planWeather(it, days, forecast), [it, days, forecast])
+  // Tráfico en tiempo real (Ayuntamiento de Madrid / DGT) a través de la Edge Function `traffic`.
+  const traffic = usePlanTraffic(it, town)
 
   // Ruta a pie OSRM por día; actualiza minutos de traslado entre tarjetas.
   useEffect(() => {
@@ -129,6 +133,7 @@ export function ItineraryView({ it, edit, toolbar, onRain }: { it: Itinerary; ed
 
           {toolbar}
           <PlanWeather items={weather.summary} onRain={onRain} where={town} />
+          <PlanTraffic it={it} t={traffic} />
 
           {days.map((d) => (
             <section key={d} className="mt-2">
@@ -147,6 +152,7 @@ export function ItineraryView({ it, edit, toolbar, onRain }: { it: Itinerary; ed
                         edit={edit}
                         canRemove={arr.length > 1}
                         wx={weather.perSlot[s.id]}
+                        traffic={traffic?.perStop[s.id]}
                       />
                     </motion.li>
                   ))}
@@ -191,8 +197,8 @@ function TravelGap({ minutes, free }: { minutes: number; free: number }) {
 }
 
 
-const StopCard = forwardRef<HTMLDivElement, { slot: Slot; n: number; active: boolean; onActivate: () => void; edit?: EditHandlers; canRemove: boolean; wx?: HourWx }>(
-  function StopCard({ slot, n, active, onActivate, edit, canRemove, wx }, ref) {
+const StopCard = forwardRef<HTMLDivElement, { slot: Slot; n: number; active: boolean; onActivate: () => void; edit?: EditHandlers; canRemove: boolean; wx?: HourWx; traffic?: { level: Level; n: number } | null }>(
+  function StopCard({ slot, n, active, onActivate, edit, canRemove, wx, traffic }, ref) {
     const p = getPlace(slot.place_id)!
     const photo = placePhoto(p.name)
     const [alts, setAlts] = useState<Place[] | null>(null)
@@ -226,6 +232,7 @@ const StopCard = forwardRef<HTMLDivElement, { slot: Slot; n: number; active: boo
               <Badge className="bg-noche/5 capitalize text-noche">{p.category}</Badge>
               {p.indoor && <Badge className="bg-noche/5 text-noche">A cubierto</Badge>}
               <StopWeather wx={wx} indoor={p.indoor} />
+              <StopTraffic t={traffic} />
             </div>
             <p className="mt-3 text-[15px] leading-relaxed"><span className="font-bold">Por qué encaja: </span>{slot.reason.replace(/^Encaja porque /, '')}</p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
