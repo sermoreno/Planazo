@@ -1,5 +1,5 @@
 name: Publicar el agente de IA (Supabase)
-# Despliega las Edge Functions generate-plan y pinazo-chat y guarda la clave de Anthropic como secreto del servidor.
+# Despliega las Edge Functions generate-plan, pinazo-chat y traffic y guarda la clave de Anthropic como secreto del servidor.
 # La clave nunca llega al navegador: solo vive en los secretos de GitHub y de Supabase.
 # Necesita dos secretos del repositorio (Settings → Secrets and variables → Actions):
 #   SUPABASE_ACCESS_TOKEN  → token personal de Supabase (supabase.com/dashboard/account/tokens)
@@ -42,3 +42,6 @@ jobs:
       # Pinazo, el asistente conversacional (misma clave; comprueba sesión y cupo diario él mismo).
       - name: Desplegar pinazo-chat
         run: supabase functions deploy pinazo-chat --remote="$PROJECT_REF" --yes --use-api --no-verify-jwt
+      # Tráfico en tiempo real (proxy con caché de datos abiertos del Ayuntamiento de Madrid y la DGT; sin secretos).
+      - name: Desplegar traffic
+        run: supabase functions deploy traffic --remote="$PROJECT_REF" --yes --use-api --no-verify-jwt

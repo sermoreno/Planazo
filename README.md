@@ -54,7 +54,7 @@ VITE_SUPABASE_ANON_KEY=eyJ...
 - **Madrid ciudad:** sensores del Ayuntamiento de Madrid ([pm.xml](https://informo.madrid.es/informo/tmadrid/pm.xml), cada ~5 min, CC BY 4.0). En el plan se ve el estado alrededor de cada parada (fluido, denso, retenciones, atasco) y un resumen.
 - **Escapadas:** incidencias de la DGT en el [Punto de Acceso Nacional](https://nap.dgt.es/) (DATEX II v3.7, cada minuto, CC BY), filtradas al camino de Madrid al pueblo y a sus carreteras (`roads` en `src/lib/escapadas.ts`). Si hay retenciones, se sugiere salir antes o ir en tren/bus.
 - Pinazo recibe el resumen del tráfico y lo usa al responder («la A-3 está cargada, sal antes o ve en tren»), también en modo básico.
-- Va por la Edge Function `traffic` (proxy con caché, sin secretos), porque las fuentes no están pensadas para el navegador y el XML de la DGT pesa varios MB. Despliegue: `supabase functions deploy traffic --no-verify-jwt`. Sin la función, el bloque de tráfico no aparece; con `?trafico=demo` en la URL se ven datos de ejemplo (marcados como tales).
+- Va por la Edge Function `traffic` (proxy con caché, sin secretos), porque las fuentes no están pensadas para el navegador y el XML de la DGT pesa varios MB. Se despliega sola con el workflow «Publicar el agente de IA (Supabase)» al llegar a `main` (o a mano: `supabase functions deploy traffic --no-verify-jwt`). Sin la función, el bloque de tráfico no aparece; con `?trafico=demo` en la URL se ven datos de ejemplo (marcados como tales).
 - Es el tráfico de **ahora**: si el plan es otro día, la app lo dice.
 
 ## Explorar y escapadas por la Comunidad de Madrid
