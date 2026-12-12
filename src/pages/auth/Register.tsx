@@ -17,13 +17,14 @@ export default function Register() {
   const [err, setErr] = useState<AuthErrorCode | null>(null)
   const [sent, setSent] = useState(false)
   const [resent, setResent] = useState(false)
+  const [accepted, setAccepted] = useState(false)
 
   if (ready && user && !sent) return <Navigate to={next} replace />
 
   const issues = passwordIssues(password)
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); setTouched(true); setErr(null)
-    if (issues.length) return
+    if (issues.length || !accepted) return
     setBusy(true)
     try { const r = await signUp(email, password, name); if (r === 'verify') setSent(true) } catch (x) { setErr(x instanceof AuthError ? x.code : 'unknown') } finally { setBusy(false) }
   }
@@ -53,8 +54,14 @@ export default function Register() {
         <TextField label="Email" type="email" required autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="tu@email.com" />
         <PasswordField label="Contraseña" required autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} onBlur={() => password && setTouched(true)}
           error={touched && issues.length ? `Le falta: ${issues.join(', ')}.` : undefined} hint={<PasswordRules value={password} />} />
+        <label className="flex items-start gap-3 text-[15px] leading-snug">
+          <input type="checkbox" aria-required="true" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} aria-invalid={touched && !accepted}
+            className="mt-0.5 h-5 w-5 shrink-0 accent-noche aria-[invalid=true]:outline aria-[invalid=true]:outline-2 aria-[invalid=true]:outline-coral-700" />
+          <span>He leído y acepto el <Link to="/aviso-legal" target="_blank" className="font-bold underline underline-offset-2">Aviso legal</Link> y la <Link to="/privacidad" target="_blank" className="font-bold underline underline-offset-2">Política de privacidad</Link>.</span>
+        </label>
+        {touched && !accepted && <p className="-mt-2 text-[13px] font-semibold text-coral-700">Marca la casilla para crear la cuenta.</p>}
         <Button type="submit" size="lg" className="w-full" disabled={busy || !ready}>{busy ? 'Creando tu cuenta…' : 'Crear cuenta'}</Button>
-        <p className="text-xs text-noche-600">Al crear la cuenta aceptas que guardemos tu email y tus planes para darte el servicio. Puedes borrar tu cuenta cuando quieras desde Cuenta.</p>
+        <p className="text-xs leading-relaxed text-noche-600">Usamos tu email y tus planes solo para darte el servicio. Las peticiones a la IA se envían a Anthropic sin tu email ni tu nombre. Puedes acceder a tus datos, corregirlos o borrar la cuenta cuando quieras. Más en <Link to="/privacidad" target="_blank" className="font-semibold underline underline-offset-2">Privacidad</Link> y <Link to="/cookies" target="_blank" className="font-semibold underline underline-offset-2">Cookies</Link>.</p>
       </form>
     </AuthLayout>
   )

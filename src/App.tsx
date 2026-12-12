@@ -1,12 +1,16 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, MemoryRouter, Route, Routes } from 'react-router-dom'
 import { Header } from '@/components/Header'
+import { Footer } from '@/components/Footer'
 import { NotFound } from '@/components/EmptyState'
 import { Skeleton } from '@/components/ui/skeleton'
 import Landing from '@/pages/Landing'
 import PlanPage from '@/pages/PlanPage'
 import NewPlan from '@/pages/NewPlan'
 import Credits from '@/pages/Credits'
+import LegalNotice from '@/pages/legal/LegalNotice'
+import Privacy from '@/pages/legal/Privacy'
+import Cookies from '@/pages/legal/Cookies'
 import Pricing from '@/pages/Pricing'
 import Explore from '@/pages/Explore'
 import MyPlans from '@/pages/MyPlans'
@@ -30,7 +34,7 @@ export default function App() {
       <Header />
       <AuthEvents />
       <Routes>
-        {/* Públicas: portada, acceso, créditos, precios y planes compartidos por enlace */}
+        {/* Públicas: portada, acceso, créditos, precios, páginas legales y planes compartidos por enlace */}
         <Route path="/" element={<Landing />} />
         <Route path="/entrar" element={<Login />} />
         <Route path="/registro" element={<Register />} />
@@ -39,6 +43,9 @@ export default function App() {
         <Route path="/p/:share_slug" element={<SharedPlan />} />
         <Route path="/creditos" element={<Credits />} />
         <Route path="/precios" element={<Pricing />} />
+        <Route path="/aviso-legal" element={<LegalNotice />} />
+        <Route path="/privacidad" element={<Privacy />} />
+        <Route path="/cookies" element={<Cookies />} />
         {/* Privadas: piden sesión */}
         <Route path="/plan/nuevo" element={<RequireAuth><NewPlan /></RequireAuth>} />
         <Route path="/plan/:id" element={<RequireAuth><PlanPage /></RequireAuth>} />
@@ -48,6 +55,7 @@ export default function App() {
         <Route path="/admin" element={<RequireAuth><RequireAdmin><Suspense fallback={<div className="mx-auto max-w-4xl space-y-3 px-4 py-10"><Skeleton className="h-10 w-2/3" /><Skeleton className="h-24" /></div>}><Admin /></Suspense></RequireAdmin></RequireAuth>} />
         <Route path="*" element={<NotFound />} />
       </Routes>
+      <Footer />
     </Router>
   )
 }
