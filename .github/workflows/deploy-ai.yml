@@ -1,5 +1,5 @@
 name: Publicar el agente de IA (Supabase)
-# Despliega las Edge Functions generate-plan, pinazo-chat y traffic y guarda la clave de Anthropic como secreto del servidor.
+# Despliega las Edge Functions generate-plan, pinazo-chat, traffic y review-summary y guarda la clave de Anthropic como secreto del servidor.
 # La clave nunca llega al navegador: solo vive en los secretos de GitHub y de Supabase.
 # Necesita dos secretos del repositorio (Settings → Secrets and variables → Actions):
 #   SUPABASE_ACCESS_TOKEN  → token personal de Supabase (supabase.com/dashboard/account/tokens)
@@ -45,3 +45,6 @@ jobs:
       # Tráfico en tiempo real (proxy con caché de datos abiertos del Ayuntamiento de Madrid y la DGT; sin secretos).
       - name: Desplegar traffic
         run: supabase functions deploy traffic --remote="$PROJECT_REF" --yes --use-api --no-verify-jwt
+      # Resumen de opiniones con IA (ventaja Premium; guarda el resumen en caché con la clave de servicio).
+      - name: Desplegar review-summary
+        run: supabase functions deploy review-summary --remote="$PROJECT_REF" --yes --use-api --no-verify-jwt

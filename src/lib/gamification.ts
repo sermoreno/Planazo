@@ -8,7 +8,7 @@ import { ESCAPADAS } from './escapadas'
 import { getPlace } from './places'
 import type { MyReview } from './reviews'
 
-export const POINTS = { review: 10, comment: 10, verified: 10, helpful: 2 } as const
+export const POINTS = { review: 10, comment: 10, verified: 10, helpful: 2, plan: 10, photo: 5 } as const
 export const COMMENT_MIN = 20
 
 export type LevelIcon = 'compass' | 'map' | 'flag' | 'crown'
@@ -50,9 +50,9 @@ export function weekendStreak(reviews: Pick<MyReview, 'created_at'>[], now = new
 }
 
 // ---------- insignias ----------
-export type BadgeIcon = 'star' | 'pen' | 'glass' | 'museum' | 'tree' | 'train' | 'home' | 'heart' | 'flame'
+export type BadgeIcon = 'star' | 'pen' | 'glass' | 'museum' | 'tree' | 'train' | 'home' | 'heart' | 'flame' | 'route' | 'camera'
 export interface BadgeDef { id: string; name: string; desc: string; icon: BadgeIcon; goal: number; count: (c: Ctx) => number }
-interface Ctx { reviews: MyReview[]; helpful: number; streak: number }
+interface Ctx { reviews: MyReview[]; helpful: number; streak: number; plans: number; photos: number }
 
 const ESCAPADA_OF = new Map(ESCAPADAS.flatMap((e) => e.neighborhoods.map((n) => [n, e.id] as const)))
 const places = (c: Ctx) => c.reviews.map((r) => getPlace(r.place_id)).filter((p): p is NonNullable<typeof p> => !!p)
@@ -73,6 +73,8 @@ export const BADGES: BadgeDef[] = [
   { id: 'vecino', name: 'Vecino/a de barrio', desc: 'Valora 4 sitios del mismo barrio de Madrid.', icon: 'home', goal: 4, count: (c) => bestBarrio(c)?.[1] ?? 0 },
   { id: 'util', name: 'Útil para la comunidad', desc: 'Recibe 10 votos de «útil».', icon: 'heart', goal: 10, count: (c) => c.helpful },
   { id: 'racha', name: 'Racha de 3 findes', desc: 'Valora algo 3 fines de semana seguidos.', icon: 'flame', goal: 3, count: (c) => c.streak },
+  { id: 'planes', name: 'Crítico/a de planes', desc: 'Valora 3 planes completos.', icon: 'route', goal: 3, count: (c) => c.plans },
+  { id: 'foto', name: 'Ojo de fotógrafo/a', desc: 'Consigue 3 fotos aprobadas.', icon: 'camera', goal: 3, count: (c) => c.photos },
 ]
 
 export interface Progress {
@@ -82,17 +84,20 @@ export interface Progress {
   streak: number
   helpful: number
   reviews: number
+  plans: number
+  photos: number
   barrio: string | null
 }
 
-/** Progreso a partir de mis reseñas publicadas y los votos «útil» que he recibido. */
-export function progressOf(all: MyReview[], helpful: number, now = new Date()): Progress {
+/** Progreso a partir de mis reseñas publicadas, los votos «útil» recibidos, mis planes valorados y mis fotos aprobadas. */
+export function progressOf(all: MyReview[], helpful: number, extra: { plans?: { created_at: string }[]; photos?: number } = {}, now = new Date()): Progress {
   const reviews = all.filter((r) => r.status === 'published')
-  const streak = weekendStreak(reviews, now)
-  const ctx: Ctx = { reviews, helpful, streak }
-  const points = reviews.reduce((a, r) => a + pointsOf(r), 0) + helpful * POINTS.helpful
+  const planList = extra.plans ?? [], photos = extra.photos ?? 0
+  const streak = weekendStreak([...reviews, ...planList], now)
+  const ctx: Ctx = { reviews, helpful, streak, plans: planList.length, photos }
+  const points = reviews.reduce((a, r) => a + pointsOf(r), 0) + helpful * POINTS.helpful + planList.length * POINTS.plan + photos * POINTS.photo
   return {
-    points, level: levelFor(points), streak, helpful, reviews: reviews.length, barrio: bestBarrio(ctx)?.[0] ?? null,
+    points, level: levelFor(points), streak, helpful, reviews: reviews.length, plans: planList.length, photos, barrio: bestBarrio(ctx)?.[0] ?? null,
     badges: BADGES.map((b) => { const have = Math.min(b.goal, b.count(ctx)); return { ...b, have, earned: have >= b.goal } }),
   }
 }
