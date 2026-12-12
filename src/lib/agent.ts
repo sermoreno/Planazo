@@ -1,5 +1,6 @@
 /** Agente conversacional: preguntas que faltan, generación (IA vía Edge Function o planificador local). */
 import { getPlace, PLACES } from './places'
+import { dislikedPlaceIds } from './reviews'
 import { generateLocal, titleFor, townOf } from './planner'
 import { supabase } from './supabase'
 import type { Companions, Interest, Itinerary, Pace, Preferences, Slot } from './types'
@@ -56,7 +57,7 @@ export async function generatePlan(prefs: Preferences): Promise<GenResult> {
       const ctrl = new AbortController()
       const t = setTimeout(() => ctrl.abort(), AI_TIMEOUT_MS)
       try {
-        const { data, error } = await supabase.functions.invoke('generate-plan', { body: { prefs }, signal: ctrl.signal } as never)
+        const { data, error } = await supabase.functions.invoke('generate-plan', { body: { prefs, disliked: dislikedPlaceIds().slice(0, 200) }, signal: ctrl.signal } as never)
         if (!error && data?.slots?.length) {
           const it = fromAI(prefs, data.slots)
           if (it.slots.length) return { it, message: data.message ?? '¡Aquí tienes tu plan!' }

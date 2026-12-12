@@ -4,6 +4,7 @@
  * La Edge Function `generate-plan` usa el mismo contrato de salida (slots).
  */
 import { PLACES, getPlace } from './places'
+import { ratingBonus } from './reviews'
 import type { Day, Interest, Itinerary, Place, Preferences, Slot } from './types'
 import { distanceKm, toMin, toTime, uid, walkMinutes } from './utils'
 
@@ -65,6 +66,7 @@ function score(p: Place, prefs: Preferences, mood: { tag: string }[], clock: num
   if (clock >= 18 * 60 && (p.tags.includes('atardecer') || p.tags.includes('nocturno'))) s += 2.5
   if (clock < 18 * 60 && p.category === 'tablao') s -= 4
   if (prefs.interests.length === 0 && mood.length === 0) s += rand() * 3 // Sorpréndeme
+  s += ratingBonus(p, prefs, clock) // reseñas: mejor valorados arriba, lo que suspendiste no vuelve
   return s + rand() * 0.8
 }
 

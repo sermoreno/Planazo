@@ -68,4 +68,6 @@ export interface Itinerary {
   is_public: boolean
   source: 'ia' | 'local' | 'mock'
   agent_message?: string
+  /** Fecha del plan (AAAA-MM-DD), al guardarlo. Desde ese día se pueden valorar sus paradas. */
+  plan_date?: string
 }

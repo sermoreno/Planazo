@@ -46,20 +46,20 @@ export async function saveItinerary(it: Itinerary): Promise<Itinerary> {
   const saved = await listSaved()
   const exists = saved.some((s) => s.id === it.id)
   if (!exists && me.plan_tier === 'free' && !isAdmin(me) && saved.length >= FREE_LIMIT) throw new FreeLimitError()
-  const next: Itinerary = { ...it, status: 'saved' }
+  const p = it.prefs
+  const days: Day[] = p.day === 'both' ? ['sat', 'sun'] : [p.day]
+  const next: Itinerary = { ...it, status: 'saved', plan_date: nextDate(days[0]) }
   if (!supabase) {
     write(demoKey(), [next, ...saved.filter((s) => s.id !== it.id)])
     putDraft(next)
     return next
   }
-  const p = it.prefs
-  const days: Day[] = p.day === 'both' ? ['sat', 'sun'] : [p.day]
   const { data: pref, error: e1 } = await supabase.from('preferences').insert({
     user_id: me.id, date_range: `[${nextDate(days[0])},${nextDate(days[days.length - 1])}]`, companions: p.companions, budget_pp: p.budget,
     pace: p.pace, interests: p.interests, mood_text: p.mood, constraints: { ...p.constraints, day: p.day, source: it.source }, // source: para seguir mostrando "Generado con IA" al volver a abrirlo
   }).select('id').single()
   if (e1) throw e1
-  const row = { id: it.id, user_id: me.id, preference_id: pref.id, title: it.title, plan_date: nextDate(days[0]), total_cost: it.slots.reduce((a, s) => a + s.est_cost, 0), status: 'saved', share_slug: it.share_slug, is_public: it.is_public }
+  const row = { id: it.id, user_id: me.id, preference_id: pref.id, title: it.title, plan_date: next.plan_date, total_cost: it.slots.reduce((a, s) => a + s.est_cost, 0), status: 'saved', share_slug: it.share_slug, is_public: it.is_public }
   const { error: e2 } = await supabase.from('itineraries').upsert(row)
   if (e2) { if (/FREE_LIMIT/.test(e2.message)) throw new FreeLimitError(); throw e2 }
   await supabase.from('itinerary_items').delete().eq('itinerary_id', it.id)
@@ -140,7 +140,7 @@ function fromShared(r: SharedRow): Itinerary {
 
 // ---------- mapeo de filas ----------
 interface Row {
-  id: string; title: string; created_at: string; status: 'draft' | 'saved'; share_slug: string | null; is_public: boolean
+  id: string; title: string; created_at: string; status: 'draft' | 'saved'; share_slug: string | null; is_public: boolean; plan_date?: string | null
   preferences: { companions: Preferences['companions']; budget_pp: number; pace: Preferences['pace']; interests: Preferences['interests']; mood_text: string; constraints: Preferences['constraints'] & { day?: Preferences['day']; source?: Itinerary['source'] } } | null
   itinerary_items: { id: string; place_id: string; position: number; day?: Day; start_time: string; end_time: string; reason: string; est_cost: number; travel_min_from_prev: number | null; verify_note: string }[]
 }
@@ -152,5 +152,5 @@ function fromRow(r: Row): Itinerary {
     id: i.id, day: i.day ?? 'sat', place_id: i.place_id, start_time: i.start_time.slice(0, 5), end_time: i.end_time.slice(0, 5), title: '', reason: i.reason,
     est_cost: Number(i.est_cost), duration_min: toMin(i.end_time.slice(0, 5)) - toMin(i.start_time.slice(0, 5)), verify_note: i.verify_note, travel_min_from_prev: i.travel_min_from_prev,
   }))
-  return { id: r.id, title: r.title, prefs, slots, created_at: r.created_at, status: r.status, share_slug: r.share_slug, is_public: r.is_public, source: source === 'ia' ? 'ia' : 'local' }
+  return { id: r.id, title: r.title, prefs, slots, created_at: r.created_at, status: r.status, share_slug: r.share_slug, is_public: r.is_public, source: source === 'ia' ? 'ia' : 'local', ...(r.plan_date ? { plan_date: r.plan_date } : {}) }
 }

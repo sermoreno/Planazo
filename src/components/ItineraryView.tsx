@@ -3,6 +3,7 @@ import { ChevronDown, ChevronUp, Clock, ExternalLink, Footprints, MapPin, Refres
 import { forwardRef, useEffect, useMemo, useRef, useState } from 'react'
 import { MapView } from './MapView'
 import { PlanTraffic, StopTraffic } from './Traffic'
+import { RatingBadge, RatingText, StopReview } from './Reviews'
 import { PlanWeather, StopWeather, type PlanWxSummary } from './Weather'
 import { Badge } from './ui/badge'
 import { Button } from './ui/button'
@@ -50,7 +51,7 @@ export interface EditHandlers {
 }
 
 /** Vista dividida: timeline + mapa. En móvil, mapa arriba plegable y lista como bottom sheet. */
-export function ItineraryView({ it, edit, toolbar, onRain }: { it: Itinerary; edit?: EditHandlers; toolbar?: React.ReactNode; onRain?: () => void }) {
+export function ItineraryView({ it, edit, toolbar, onRain, reviewable }: { it: Itinerary; edit?: EditHandlers; toolbar?: React.ReactNode; onRain?: () => void; reviewable?: boolean }) {
   const [active, setActive] = useState<string | null>(null)
   const [mapOpen, setMapOpen] = useState(true)
   const [legs, setLegs] = useState<Record<string, number>>({})
@@ -153,6 +154,7 @@ export function ItineraryView({ it, edit, toolbar, onRain }: { it: Itinerary; ed
                         canRemove={arr.length > 1}
                         wx={weather.perSlot[s.id]}
                         traffic={traffic?.perStop[s.id]}
+                        reviewIt={reviewable ? it : undefined}
                       />
                     </motion.li>
                   ))}
@@ -197,8 +199,8 @@ function TravelGap({ minutes, free }: { minutes: number; free: number }) {
 }
 
 
-const StopCard = forwardRef<HTMLDivElement, { slot: Slot; n: number; active: boolean; onActivate: () => void; edit?: EditHandlers; canRemove: boolean; wx?: HourWx; traffic?: { level: Level; n: number } | null }>(
-  function StopCard({ slot, n, active, onActivate, edit, canRemove, wx, traffic }, ref) {
+const StopCard = forwardRef<HTMLDivElement, { slot: Slot; n: number; active: boolean; onActivate: () => void; edit?: EditHandlers; canRemove: boolean; wx?: HourWx; traffic?: { level: Level; n: number } | null; reviewIt?: Itinerary }>(
+  function StopCard({ slot, n, active, onActivate, edit, canRemove, wx, traffic, reviewIt }, ref) {
     const p = getPlace(slot.place_id)!
     const photo = placePhoto(p.name)
     const [alts, setAlts] = useState<Place[] | null>(null)
@@ -227,6 +229,7 @@ const StopCard = forwardRef<HTMLDivElement, { slot: Slot; n: number; active: boo
             </div>
             <h3 className="mt-0.5 text-lg font-extrabold leading-snug">{p.name}</h3>
             <div className="mt-1 flex flex-wrap gap-1.5">
+              <RatingBadge placeId={p.id} />
               <Badge className="bg-noche/5 text-noche"><MapPin className="h-3 w-3" aria-hidden />{p.neighborhood}</Badge>
               <Badge>{euros(slot.est_cost)}{slot.est_cost > 0 && ' aprox.'}</Badge>
               <Badge className="bg-noche/5 capitalize text-noche">{p.category}</Badge>
@@ -235,6 +238,7 @@ const StopCard = forwardRef<HTMLDivElement, { slot: Slot; n: number; active: boo
               <StopTraffic t={traffic} />
             </div>
             <p className="mt-3 text-[15px] leading-relaxed"><span className="font-bold">Por qué encaja: </span>{slot.reason.replace(/^Encaja porque /, '')}</p>
+            {reviewIt && <StopReview place={p} it={reviewIt} />}
             <div className="mt-3 flex flex-wrap items-center gap-2">
               {edit && (
                 <>
@@ -264,7 +268,7 @@ const StopCard = forwardRef<HTMLDivElement, { slot: Slot; n: number; active: boo
                           onClick={(e) => { e.stopPropagation(); setAlts(null); edit.onReplace(slot.id, a.id) }}
                           className="flex w-full items-center justify-between gap-3 rounded-xl border-2 border-noche/10 px-3 py-2.5 text-left hover:border-noche/40"
                         >
-                          <span><span className="block font-bold">{a.name}</span><span className="text-sm text-noche-600">{a.neighborhood} · {a.category} · {durationLabel(a.avg_duration_min)}</span></span>
+                          <span><span className="block font-bold">{a.name}</span><span className="text-sm text-noche-600">{a.neighborhood} · {a.category} · {durationLabel(a.avg_duration_min)}<RatingText placeId={a.id} /></span></span>
                           <span className="shrink-0 text-sm font-bold">{euros(a.avg_cost_eur)}</span>
                         </button>
                       </li>
