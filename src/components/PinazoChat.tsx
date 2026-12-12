@@ -121,7 +121,7 @@ export function PinazoChat({ it, onApply, onUndo, chatId = 'ayuda', raised }: Pr
                 <PinazoAvatar className="h-11 w-11 ring-white/30" />
                 <div className="min-w-0 flex-1">
                   <h2 id={titleId} className="text-lg font-extrabold leading-tight">Pinazo</h2>
-                  <p className="truncate text-xs font-semibold text-white/70">Tu asistente de planes · {it ? 'ajusta este plan hablando' : 'dudas sobre Planazo'}</p>
+                  <p className="text-xs font-semibold leading-snug text-white/70">{it ? 'Ajusta tu plan hablando' : 'Resuelve tus dudas sobre Planazo'}</p>
                 </div>
                 <button onClick={() => setOpen(false)} className="grid h-10 w-10 place-items-center rounded-full hover:bg-white/10" aria-label="Cerrar el chat"><X className="h-5 w-5" /></button>
               </header>
@@ -144,9 +144,9 @@ export function PinazoChat({ it, onApply, onUndo, chatId = 'ayuda', raised }: Pr
 
               {/* Respuestas rápidas */}
               {chips.length > 0 && !busy && (
-                <div className="-mt-1 flex gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none]">
+                <div className="-mt-1 flex flex-wrap gap-2 px-4 pb-2">
                   {chips.map((s) => (
-                    <button key={s} onClick={() => send(s)} className="min-h-9 shrink-0 rounded-full border-2 border-noche/15 bg-white px-3 text-sm font-semibold transition hover:border-noche/40 active:scale-95">{s}</button>
+                    <button key={s} onClick={() => send(s)} className="min-h-9 max-w-full rounded-[18px] border-2 border-noche/15 bg-white px-3 py-1.5 text-left text-sm font-semibold leading-snug transition hover:border-noche/40 active:scale-95">{s}</button>
                   ))}
                 </div>
               )}
