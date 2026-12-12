@@ -41,7 +41,7 @@ const ReplySchema = z.object({
     start_time: z.string().nullable().describe('HH:MM'),
     end_time: z.string().nullable().describe('HH:MM'),
   }).describe('Preferencias que cambian con esta petición; null en lo que no cambie'),
-  suggestions: z.array(z.string()).describe('Hasta 3 respuestas rápidas (máx. 5 palabras cada una) que la persona podría decir a continuación'),
+  suggestions: z.array(z.string()).describe('Hasta 3 respuestas rápidas y cortas (2-4 palabras, máx. 28 caracteres cada una) que la persona podría decir a continuación'),
 })
 
 interface Place {
@@ -208,7 +208,7 @@ ${JSON.stringify(list.map((x) => ({ id: x.id, name: x.name, cat: x.category, bar
     }
     return json({
       reply: clip(out.reply, 800), change, slots, prefs,
-      suggestions: out.suggestions.map((x) => clip(x, 40)).filter(Boolean).slice(0, 3),
+      suggestions: out.suggestions.map((x) => clip(x, 60)).filter(Boolean).slice(0, 3),
       remaining: quota?.remaining ?? null, source: 'ia',
     })
   } catch (e) {
