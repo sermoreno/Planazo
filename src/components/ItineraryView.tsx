@@ -3,7 +3,7 @@ import { ChevronDown, ChevronUp, Clock, ExternalLink, Footprints, MapPin, Refres
 import { forwardRef, useEffect, useMemo, useRef, useState } from 'react'
 import { MapView } from './MapView'
 import { PlanTraffic, StopTraffic } from './Traffic'
-import { RatingBadge, RatingText, StopReview } from './Reviews'
+import { PlaceReviews, RatingBadge, RatingText, StopReview } from './Reviews'
 import { PlanWeather, StopWeather, type PlanWxSummary } from './Weather'
 import { Badge } from './ui/badge'
 import { Button } from './ui/button'
@@ -238,6 +238,7 @@ const StopCard = forwardRef<HTMLDivElement, { slot: Slot; n: number; active: boo
               <StopTraffic t={traffic} />
             </div>
             <p className="mt-3 text-[15px] leading-relaxed"><span className="font-bold">Por qué encaja: </span>{slot.reason.replace(/^Encaja porque /, '')}</p>
+            <PlaceReviews placeId={p.id} />
             {reviewIt && <StopReview place={p} it={reviewIt} />}
             <div className="mt-3 flex flex-wrap items-center gap-2">
               {edit && (
