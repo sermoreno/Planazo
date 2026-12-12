@@ -9,9 +9,11 @@ import { Modal } from '@/components/Modal'
 import { PinazoAvatar, PinazoChat } from '@/components/PinazoChat'
 import { openPinazo } from '@/lib/pinazo'
 import { PremiumNotice } from '@/components/PremiumNotice'
+import { PlanReviewPrompt } from '@/components/Reviews'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { mockItinerary } from '@/lib/mock'
+import { canReview } from '@/lib/reviews'
 import { getPlace } from '@/lib/places'
 import { adjustGlobal, alternativesFor, removeSlot, replaceSlot, totalCost, type GlobalAdjust } from '@/lib/planner'
 import { FreeLimitError, getDraft, getSaved, putDraft, saveItinerary, sharePlan, shareUrl, useUser } from '@/lib/store'
@@ -45,8 +47,13 @@ export default function PlanPage() {
   useEffect(() => {
     if (id === 'demo') return setIt(mockItinerary())
     const d = getDraft(id)
-    if (d) return setIt(d)
     let live = true
+    if (d) {
+      setIt(d)
+      // Borradores guardados antes de que existiera la fecha del plan: se completa con la de la cuenta (para las reseñas).
+      if (d.status === 'saved' && !d.plan_date) getSaved(id).then((s) => { if (live && s?.plan_date) { const n = { ...d, plan_date: s.plan_date }; putDraft(n); setIt((cur) => cur?.id === id ? { ...cur, plan_date: s.plan_date } : cur) } }).catch(() => {})
+      return () => { live = false }
+    }
     getSaved(id).then((s) => live && setIt(s)).catch(() => live && setIt(null))
     return () => { live = false }
   }, [id, user?.id])
@@ -130,8 +137,10 @@ export default function PlanPage() {
   }
 
   const saved = it.status === 'saved' && !dirty
+  const reviewable = saved && !!user && canReview(it)
   const toolbar = (
     <div className="mb-4 space-y-3">
+      {reviewable && <PlanReviewPrompt it={it} />}
       {it.agent_message && (
         <div className="flex gap-2 rounded-card bg-white p-3 text-[15px] shadow-soft">
           <PinazoAvatar className="h-9 w-9" />
@@ -176,7 +185,7 @@ export default function PlanPage() {
 
   return (
     <>
-      <ItineraryView it={it} edit={edit} toolbar={toolbar} onRain={() => adjust('rain')} />
+      <ItineraryView it={it} edit={edit} toolbar={toolbar} onRain={() => adjust('rain')} reviewable={reviewable} />
       <PinazoChat it={it} chatId={it.id} raised onApply={(next, change) => commit({ ...next, id: it.id, title: next.title || it.title }, change)} onUndo={undo} />
 
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-24 z-[1500] flex justify-center px-4 lg:bottom-6">

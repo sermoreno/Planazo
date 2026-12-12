@@ -16,6 +16,7 @@ Sin credenciales funciona en **modo demo** (datos en el navegador y planificador
    La web publicada en GitHub Pages ya usa el proyecto configurado en `.github/workflows/deploy.yml`.
 3. Si el proyecto ya existía, ejecuta también `supabase/migrations/0003_auth.sql` (cuentas con contraseña: perfil protegido, borrar cuenta, límite gratuito corregido). Es repetible.
 4. Y después `supabase/migrations/0004_roles_security.sql` (roles, panel de admin y revisión de seguridad). Es repetible y no borra datos.
+5. Para las reseñas, `supabase/migrations/0006_reviews.sql` (después de la 0005). Es repetible y no borra datos.
 
 ### Roles y administrador principal
 - Roles: `user` (por defecto), `admin` y `owner` (admin principal, solo puede haber uno). Se guardan en `profiles.role` y nadie puede cambiarse el rol ni el plan desde la app.
@@ -43,6 +44,14 @@ select private.apply_principal_admin();
 VITE_SUPABASE_URL=https://xxxx.supabase.co
 VITE_SUPABASE_ANON_KEY=eyJ...
 ```
+
+## Reseñas de sitios (Fase 1)
+- En un plan guardado, desde el día del plan aparece «¿Qué tal fue tu plan?» (Pinazo) y cada parada se valora en un toque: estrellas 1-5, hasta 5 etiquetas («Buenas vistas», «Colas largas»…) y un comentario opcional de 500 caracteres. Se puede editar durante 7 días.
+- Para probarlo antes del día del plan, añade `?resenas=ya` a la URL del plan.
+- La nota media (★ 4,6 (38)) sale en las paradas, en las alternativas y en Explorar.
+- Servidor (`0006_reviews.sql`): una reseña por persona y sitio, solo con el email verificado, máximo 20 al día. «Visita verificada» la calcula la base de datos (el sitio estaba en un plan guardado suyo con fecha pasada). Los textos con enlaces, teléfonos o insultos quedan pendientes y no cuentan. Nadie lee reseñas ajenas con su autor: todos ven solo las medias (`place_ratings`, media bayesiana con 5 votos previos de 3,8). Los admins pueden ocultar o publicar con `admin_set_review_status`, que queda en el registro de acciones.
+- Planificador: los sitios bien valorados suben y las etiquetas cuentan según el plan (con niños, tranquilo, barato…). Lo que valoraste con 1-2 estrellas no se te vuelve a proponer. El agente de IA (`generate-plan`) recibe la media y lo que destacan los sitios con 3 reseñas o más.
+- En modo demo las reseñas se guardan en el navegador.
 
 ## Tiempo (Open-Meteo)
 - Previsión de 16 días por horas de [Open-Meteo](https://open-meteo.com), gratis y sin clave; se pide desde el navegador con caché de 1 hora (`src/lib/weather.ts`).

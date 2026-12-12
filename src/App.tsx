@@ -17,6 +17,7 @@ import Register from '@/pages/auth/Register'
 import ForgotPassword from '@/pages/auth/ForgotPassword'
 import ResetPassword from '@/pages/auth/ResetPassword'
 import { AuthEvents, RequireAdmin, RequireAuth } from '@/components/auth/RequireAuth'
+import { ReviewsLoader } from '@/components/Reviews'
 
 // El panel de admin va en un archivo aparte: solo se descarga si eres admin.
 const Admin = lazy(() => import('@/pages/Admin'))
@@ -29,6 +30,7 @@ export default function App() {
     <Router basename={import.meta.env.VITE_PREVIEW ? undefined : import.meta.env.BASE_URL.replace(/\/$/, '') || undefined}>
       <Header />
       <AuthEvents />
+      <ReviewsLoader />
       <Routes>
         {/* Públicas: portada, acceso, créditos, precios y planes compartidos por enlace */}
         <Route path="/" element={<Landing />} />

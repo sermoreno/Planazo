@@ -12,6 +12,7 @@ import { TILES, TILES_ATTR, TILES_MAX_ZOOM, TILES_SUBDOMAINS } from '@/lib/tiles
 import { ACCESS_NOTE } from '@/lib/escapadas'
 import { cn, distanceKm, durationLabel, euros } from '@/lib/utils'
 import { ZONES, type Region, type Zone } from '@/lib/zones'
+import { RatingText } from '@/components/Reviews'
 
 const SOL = { lat: 40.4169, lng: -3.7035 }
 
@@ -272,7 +273,7 @@ function PlaceRow({ p, zone, active, onClick, trip, loading }: { p: Place; zone:
       </div>
       <div className="min-w-0 flex-1">
         <p className="truncate font-extrabold">{p.name}</p>
-        <p className="truncate text-xs font-semibold text-noche-600">{p.category.charAt(0).toUpperCase() + p.category.slice(1)} · {euros(p.avg_cost_eur)}{p.avg_cost_eur > 0 && ' aprox.'} · {durationLabel(p.avg_duration_min)}</p>
+        <p className="truncate text-xs font-semibold text-noche-600">{p.category.charAt(0).toUpperCase() + p.category.slice(1)} · {euros(p.avg_cost_eur)}{p.avg_cost_eur > 0 && ' aprox.'} · {durationLabel(p.avg_duration_min)}<RatingText placeId={p.id} /></p>
         <p className="mt-1 line-clamp-2 text-[13px] leading-snug text-noche-600">{p.description}</p>
         <p className="mt-1 flex items-center gap-1 text-xs font-bold text-noche">
           <Footprints className="h-3.5 w-3.5" aria-hidden />

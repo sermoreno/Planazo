@@ -35,6 +35,18 @@ interface Place {
   id: string; name: string; category: string; neighborhood: string; lat: number; lng: number; price_level: number; avg_cost_eur: number
   avg_duration_min: number; opening_hours: Partial<Record<Day, [string, string]>>; indoor: boolean; tags: string[]
 }
+/** Media de reseñas de un sitio (tabla place_ratings, migración 0006). */
+interface Rating { n: number; avg: number; bayes: number; tag_counts: Record<string, number> }
+const TAG_LABEL: Record<string, string> = {
+  vistas: 'buenas vistas', ambiente: 'buen ambiente', ninos: 'ideal con niños', tranquilo: 'tranquilo', 'calidad-precio': 'buena calidad-precio',
+  repetiria: 'repetiría', colas: 'colas largas', caro: 'caro para lo que es', ruido: 'mucho ruido',
+}
+/** «4,6 (38): buenas vistas, colas largas». Solo con 3 reseñas o más: con menos no dice nada fiable. */
+function ratingNote(r: Rating | undefined) {
+  if (!r || r.n < 3) return undefined
+  const top = Object.entries(r.tag_counts ?? {}).filter(([, c]) => c / r.n >= 0.25).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([t]) => TAG_LABEL[t]).filter(Boolean)
+  return `${Number(r.avg).toFixed(1).replace('.', ',')} de 5 (${r.n} reseñas)${top.length ? ': ' + top.join(', ') : ''}`
+}
 
 const SYSTEM = `Eres el agente de Planazo, un planificador de fines de semana en Madrid.
 Reglas:
@@ -45,24 +57,27 @@ Reglas:
 - Si la franja de comida (13:30-15:00) cae dentro del plan, incluye una parada para comer.
 - Nunca afirmes disponibilidad, precios ni horarios en tiempo real: son estimaciones. verify_note recuerda confirmarlos.
 - No reservas ni compras nada: solo recomiendas y organizas.
-- reason es una sola frase que explica por qué la parada encaja con lo que pidió la persona.`
+- reason es una sola frase que explica por qué la parada encaja con lo que pidió la persona.
+- Algunos lugares traen "resenas" (media de valoraciones de personas de Planazo). A igualdad de encaje, prefiere los mejor valorados y ten en cuenta lo que destacan (p. ej. colas, ideal con niños). No inventes valoraciones.`
 
-function candidates(places: Place[], p: Prefs): Place[] {
+function candidates(places: Place[], p: Prefs, ratings: Map<string, Rating> = new Map(), disliked: Set<string> = new Set()): Place[] {
   const days: Day[] = p.day === 'both' ? ['sat', 'sun'] : [p.day]
   const avoid = new Set(p.constraints.avoidNeighborhoods ?? [])
   const budget = p.budget * (p.constraints.cheaper ? 0.6 : 1)
   // Solo lugares cerca del punto de salida (o del centro): así un plan en Madrid no mezcla pueblos de las escapadas, y una escapada se queda en su pueblo.
   const from = p.constraints.origin ?? SOL
   return places
-    .filter((x) => kmBetween(from, x) <= 14)
+    .filter((x) => kmBetween(from, x) <= 14 && !disliked.has(x.id)) // lo que la persona valoró con 1-2 estrellas no se le vuelve a proponer
     .filter((x) => days.some((d) => x.opening_hours?.[d]) && x.avg_cost_eur <= budget && !avoid.has(x.neighborhood))
     .filter((x) => !p.constraints.rain || x.indoor || x.category === 'restaurante' || x.category === 'bar')
-    .map((x) => ({ x, s: p.interests.filter((i) => x.tags.includes(i)).length * 2 + (p.companions && x.tags.includes(p.companions) ? 1 : 0) + (FOOD.has(x.category) ? 1 : 0) }))
+    .map((x) => ({ x, s: p.interests.filter((i) => x.tags.includes(i)).length * 2 + (p.companions && x.tags.includes(p.companions) ? 1 : 0) + (FOOD.has(x.category) ? 1 : 0) + ratingBoost(ratings.get(x.id)) }))
     .sort((a, b) => b.s - a.s)
     .slice(0, 30)
     .map(({ x }) => x)
 }
 const FOOD = new Set(['restaurante', 'bar', 'mercado', 'cafetería'])
+/** Media bayesiana (prior 3,8): entre -1,5 y +1,5 puntos al elegir candidatos. */
+const ratingBoost = (r: Rating | undefined) => r ? Math.max(-1.5, Math.min(1.5, (Number(r.bayes) - 3.8) * 1.5)) : 0
 const SOL = { lat: 40.4169, lng: -3.7035 }
 function kmBetween(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
   const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r
@@ -94,14 +109,20 @@ Deno.serve(async (req) => {
       return json({ error: 'LOGIN_REQUIRED' }, 401)
     }
 
-    const { prefs } = (await req.json()) as { prefs: Prefs }
+    const { prefs, disliked: rawDisliked } = (await req.json()) as { prefs: Prefs; disliked?: unknown }
+    const disliked = new Set(Array.isArray(rawDisliked) ? rawDisliked.filter((x): x is string => typeof x === 'string').slice(0, 200) : [])
     prefs.mood = String(prefs.mood ?? '').slice(0, 500)
     const apiKey = Deno.env.get('ANTHROPIC_API_KEY')
     if (!apiKey) { console.error('generate-plan: falta el secreto ANTHROPIC_API_KEY'); return json({ error: 'NO_LLM_KEY' }, 503) }
 
     const { data, error } = await sb.from('places').select('id,name,category,neighborhood,lat,lng,price_level,avg_cost_eur,avg_duration_min,opening_hours,indoor,tags')
     if (error) throw error
-    const list = candidates(data as Place[], prefs)
+    // Medias de reseñas: si la tabla aún no existe (sin la migración 0006), se sigue sin ellas.
+    const { data: rated, error: ratingsError } = await sb.from('place_ratings').select('place_id,n,avg,bayes,tag_counts').limit(5000)
+    if (ratingsError) console.warn('generate-plan: sin medias de reseñas', ratingsError.message)
+    const ratings = new Map(((rated ?? []) as (Rating & { place_id: string })[]).map((r) => [r.place_id, r]))
+    let list = candidates(data as Place[], prefs, ratings, disliked)
+    if (list.length < 6) list = candidates(data as Place[], prefs, ratings) // si quitar lo suspendido deja muy pocos, se ignora
     const stops = prefs.constraints.calmer || prefs.pace === 'tranquilo' ? 3 : prefs.pace === 'intenso' ? 5 : 4
 
     const user = `Preferencias:
@@ -114,7 +135,7 @@ Deno.serve(async (req) => {
 - Horario: desde ${prefs.constraints.startTime ?? '10:30'} hasta ${prefs.constraints.endTime ?? '22:00'}
 ${prefs.constraints.rain ? '- Puede llover: prioriza sitios a cubierto.\n' : ''}${prefs.constraints.origin ? `- Sale desde: ${prefs.constraints.origin.label} (${prefs.constraints.origin.lat.toFixed(4)}, ${prefs.constraints.origin.lng.toFixed(4)})\n` : ''}
 Lugares disponibles (JSON; opening_hours por día sat/sun, coste en € por persona):
-${JSON.stringify(list.map((x) => ({ id: x.id, name: x.name, cat: x.category, barrio: x.neighborhood, lat: x.lat, lng: x.lng, coste: x.avg_cost_eur, min: x.avg_duration_min, horario: x.opening_hours, cubierto: x.indoor, tags: x.tags })))}`
+${JSON.stringify(list.map((x) => ({ id: x.id, name: x.name, cat: x.category, barrio: x.neighborhood, lat: x.lat, lng: x.lng, coste: x.avg_cost_eur, min: x.avg_duration_min, horario: x.opening_hours, cubierto: x.indoor, tags: x.tags, resenas: ratingNote(ratings.get(x.id)) })))}`
 
     const client = new Anthropic({ apiKey, maxRetries: 1, timeout: 110_000 })
     const t0 = Date.now()
