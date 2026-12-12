@@ -7,6 +7,7 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { currentUser, useUser } from './auth'
 import { supabase } from './supabase'
+import { progressOf } from './gamification'
 import type { Itinerary, Place, Preferences } from './types'
 
 export type ReviewTag = 'vistas' | 'ambiente' | 'ninos' | 'tranquilo' | 'calidad-precio' | 'repetiria' | 'colas' | 'caro' | 'ruido'
@@ -48,6 +49,8 @@ export const EDIT_DAYS = 7
 let ratings = new Map<string, PlaceRating>()
 let mine = new Map<string, MyReview>()
 let mineFor: string | null = null
+/** Votos «útil» que han recibido mis reseñas (Fase 2). */
+let helpfulReceived = 0
 let ratingsLoaded = false
 /** false si la base de datos todavía no tiene la migración 0006. */
 let available = true
@@ -63,12 +66,24 @@ export const myReviewOf = (placeId: string) => mine.get(placeId)
 /** Sitios que he valorado con 1 o 2 estrellas: no se me vuelven a proponer. */
 export const dislikedPlaceIds = () => [...mine.values()].filter((r) => r.rating <= 2).map((r) => r.place_id)
 export const reviewsAvailable = () => available
+/** Todas mis reseñas (también las pendientes u ocultas). */
+export const myReviews = () => [...mine.values()]
 
 // ---------- modo demo (localStorage) ----------
 const DEMO_KEY = 'pz_reviews'
 type DemoAll = Record<string, MyReview[]>
 const readDemo = (): DemoAll => { try { return JSON.parse(localStorage.getItem(DEMO_KEY) ?? '{}') as DemoAll } catch { return {} } }
 const writeDemo = (v: DemoAll) => { try { localStorage.setItem(DEMO_KEY, JSON.stringify(v)) } catch { /* modo privado */ } }
+
+const VOTES_KEY = 'pz_review_votes'
+type DemoVotes = Record<string, string[]> // id de reseña (usuario|sitio) → quienes votaron «útil»
+const readVotes = (): DemoVotes => { try { return JSON.parse(localStorage.getItem(VOTES_KEY) ?? '{}') as DemoVotes } catch { return {} } }
+const writeVotes = (v: DemoVotes) => { try { localStorage.setItem(VOTES_KEY, JSON.stringify(v)) } catch { /* modo privado */ } }
+const demoId = (userId: string, placeId: string) => `${userId}|${placeId}`
+const demoHelpful = (userId: string) => {
+  const votes = readVotes()
+  return (readDemo()[userId] ?? []).filter((r) => r.status === 'published').reduce((a, r) => a + (votes[demoId(userId, r.place_id)]?.length ?? 0), 0)
+}
 
 function aggregate(list: MyReview[]): Map<string, PlaceRating> {
   const by = new Map<string, MyReview[]>()
@@ -106,12 +121,23 @@ export async function loadMine(force = false) {
   if (key === mineFor && !force) return
   mineFor = key
   if (!me) { mine = new Map(); return emit() }
-  if (!supabase) { mine = new Map((readDemo()[me.id] ?? []).map((r) => [r.place_id, r])); return emit() }
-  const { data, error } = await supabase.from('reviews').select('place_id,itinerary_id,rating,tags,body,verified,status,created_at').eq('user_id', me.id).limit(2000)
+  if (!supabase) { mine = new Map((readDemo()[me.id] ?? []).map((r) => [r.place_id, r])); helpfulReceived = demoHelpful(me.id); return emit() }
+  const [{ data, error }, prog] = await Promise.all([
+    supabase.from('reviews').select('place_id,itinerary_id,rating,tags,body,verified,status,created_at').eq('user_id', me.id).limit(2000),
+    supabase.rpc('get_my_progress'),
+  ])
   if (error) { if (missingTable(error)) available = false; return emit() }
   mine = new Map((data ?? []).map((r) => [r.place_id as string, { ...r, body: r.body ?? '' } as MyReview]))
+  helpfulReceived = prog.error ? 0 : Number((prog.data as { helpful_received?: number } | null)?.helpful_received ?? 0) // sin la 0007, 0
   emit()
 }
+
+/** Mi progreso (puntos, nivel, insignias, racha). Se recalcula al cambiar mis reseñas. */
+export function useProgress() {
+  useReviews()
+  return progressOf(myReviews(), helpfulReceived)
+}
+export const currentProgress = () => progressOf(myReviews(), helpfulReceived)
 
 /** Medias y reseñas propias, cargadas al usarse por primera vez y al cambiar de cuenta. */
 export function useReviews() {
@@ -225,3 +251,79 @@ export function ratingSummary(r: PlaceRating, max = 2) {
   return `${formatRating(r.avg)}★ (${r.n})${top.length ? ` · destacan: ${top.join(', ')}` : ''}`
 }
 export const formatRating = (n: number) => n.toFixed(1).replace('.', ',')
+
+// ---------- reseñas públicas (Fase 2): sin autor, solo su nivel ----------
+export interface PublicReview {
+  id: string; rating: number; tags: ReviewTag[]; body: string | null; verified: boolean; created_at: string
+  level: string; helpful: number; voted: boolean; reported: boolean; mine: boolean
+}
+export type ReportReason = 'spam' | 'ofensivo' | 'falso' | 'otro'
+export const REPORT_REASONS: { id: ReportReason; label: string }[] = [
+  { id: 'spam', label: 'Spam o publicidad' }, { id: 'ofensivo', label: 'Ofensiva' }, { id: 'falso', label: 'No parece real' }, { id: 'otro', label: 'Otro motivo' },
+]
+
+export async function getPlaceReviews(placeId: string): Promise<PublicReview[]> {
+  if (!supabase) {
+    const me = currentUser()?.id ?? ''
+    const all = readDemo(), votes = readVotes()
+    return Object.entries(all).flatMap(([uid, rs]) => rs.filter((r) => r.place_id === placeId && r.status === 'published').map((r) => {
+      const id = demoId(uid, r.place_id), v = votes[id] ?? []
+      return { id, rating: r.rating, tags: r.tags, body: r.body || null, verified: r.verified, created_at: r.created_at,
+        level: progressOf(all[uid] ?? [], demoHelpful(uid)).level.level.name, helpful: v.length, voted: v.includes(me), reported: false, mine: uid === me }
+    })).sort((a, b) => b.helpful - a.helpful || Number(b.verified) - Number(a.verified) || b.created_at.localeCompare(a.created_at))
+  }
+  const { data, error } = await supabase.rpc('get_place_reviews', { p_place: placeId, p_limit: 20 })
+  if (error) throw new ReviewError(/PGRST202|get_place_reviews/.test(`${error.code} ${error.message}`) ? 'Las opiniones aún no están activadas en el servidor.' : 'No se pudieron cargar las opiniones.')
+  return (data ?? []) as PublicReview[]
+}
+
+const REACT_ERRORS: [RegExp, string][] = [
+  [/OWN_REVIEW/, 'No puedes votar ni denunciar tus propias reseñas.'],
+  [/EMAIL_NOT_CONFIRMED/, 'Verifica tu email para participar.'],
+  [/REVIEW_RATE_LIMIT/, 'Has llegado al máximo por hoy. ¡Vuelve mañana!'],
+  [/duplicate key/, 'Ya lo habías hecho.'],
+  [/NOT_FOUND/, 'Esa reseña ya no está publicada.'],
+]
+const reactError = (e: { message?: string }) => new ReviewError(REACT_ERRORS.find(([re]) => re.test(e.message ?? ''))?.[1] ?? 'No se pudo completar. Inténtalo de nuevo.')
+
+/** Marca (o desmarca) una reseña ajena como útil. */
+export async function voteHelpful(reviewId: string, on: boolean) {
+  const me = currentUser()
+  if (!me) throw new ReviewError('Entra en tu cuenta para votar.')
+  if (!supabase) {
+    if (reviewId.startsWith(me.id + '|')) throw new ReviewError('No puedes votar tus propias reseñas.')
+    const v = readVotes(), cur = new Set(v[reviewId] ?? [])
+    if (on) cur.add(me.id); else cur.delete(me.id)
+    v[reviewId] = [...cur]; writeVotes(v); return
+  }
+  const { error } = on
+    ? await supabase.from('review_votes').insert({ review_id: reviewId })
+    : await supabase.from('review_votes').delete().eq('review_id', reviewId).eq('user_id', me.id)
+  if (error) throw reactError(error)
+}
+
+export async function reportReview(reviewId: string, reason: ReportReason) {
+  const me = currentUser()
+  if (!me) throw new ReviewError('Entra en tu cuenta para denunciar.')
+  if (!supabase) return
+  const { error } = await supabase.from('review_reports').insert({ review_id: reviewId, reason })
+  if (error) throw reactError(error)
+}
+
+// ---------- moderación (admins) ----------
+export interface QueueItem {
+  id: string; place_id: string; rating: number; tags: ReviewTag[]; body: string | null; status: 'published' | 'pending' | 'hidden'
+  verified: boolean; created_at: string; reports: number; reasons: ReportReason[]
+}
+export async function adminReviewQueue(): Promise<QueueItem[]> {
+  if (!supabase) return []
+  const { data, error } = await supabase.rpc('admin_review_queue')
+  if (error) throw new ReviewError(/PGRST202|admin_review_queue/.test(`${error.code} ${error.message}`) ? 'Falta ejecutar 0007_reviews_community.sql en Supabase.' : 'No se pudo cargar la cola de moderación.')
+  return (data ?? []) as QueueItem[]
+}
+export async function adminSetReviewStatus(id: string, status: 'published' | 'hidden') {
+  if (!supabase) return
+  const { error } = await supabase.rpc('admin_set_review_status', { p_review: id, p_status: status })
+  if (error) throw new ReviewError('No se pudo cambiar el estado.')
+  void loadRatings(true)
+}

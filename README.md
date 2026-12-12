@@ -17,6 +17,7 @@ Sin credenciales funciona en **modo demo** (datos en el navegador y planificador
 3. Si el proyecto ya existía, ejecuta también `supabase/migrations/0003_auth.sql` (cuentas con contraseña: perfil protegido, borrar cuenta, límite gratuito corregido). Es repetible.
 4. Y después `supabase/migrations/0004_roles_security.sql` (roles, panel de admin y revisión de seguridad). Es repetible y no borra datos.
 5. Para las reseñas, `supabase/migrations/0006_reviews.sql` (después de la 0005). Es repetible y no borra datos.
+6. Para la comunidad de reseñas (votos «útil», denuncias, niveles), `supabase/migrations/0007_reviews_community.sql` (después de la 0006). Es repetible y no borra datos.
 
 ### Roles y administrador principal
 - Roles: `user` (por defecto), `admin` y `owner` (admin principal, solo puede haber uno). Se guardan en `profiles.role` y nadie puede cambiarse el rol ni el plan desde la app.
@@ -52,6 +53,15 @@ VITE_SUPABASE_ANON_KEY=eyJ...
 - Servidor (`0006_reviews.sql`): una reseña por persona y sitio, solo con el email verificado, máximo 20 al día. «Visita verificada» la calcula la base de datos (el sitio estaba en un plan guardado suyo con fecha pasada). Los textos con enlaces, teléfonos o insultos quedan pendientes y no cuentan. Nadie lee reseñas ajenas con su autor: todos ven solo las medias (`place_ratings`, media bayesiana con 5 votos previos de 3,8). Los admins pueden ocultar o publicar con `admin_set_review_status`, que queda en el registro de acciones.
 - Planificador: los sitios bien valorados suben y las etiquetas cuentan según el plan (con niños, tranquilo, barato…). Lo que valoraste con 1-2 estrellas no se te vuelve a proponer. El agente de IA (`generate-plan`) recibe la media y lo que destacan los sitios con 3 reseñas o más.
 - En modo demo las reseñas se guardan en el navegador.
+
+## Reseñas: comunidad y gamificación (Fase 2)
+- **Opiniones públicas sin autor:** en cada parada, «Opiniones (n)» muestra las reseñas con su nota, etiquetas, comentario y el **nivel** de quien la escribió (nunca su nombre). Se puede marcar «Útil» o «Denunciar» (spam, ofensiva, no parece real, otro). Con 3 denuncias de personas distintas la reseña queda pendiente y deja de contar.
+- **Puntos** (`src/lib/gamification.ts` y `private.user_points()`): 10 por reseña, +10 con un consejo de 20 caracteres o más, +10 con visita verificada, +2 por cada «útil» recibido. Una reseña de 1★ suma lo mismo que una de 5★: se premia contribuir, no opinar bien.
+- **Niveles:** Explorador/a (0), Planazero (50), Guía de barrio (150) y Leyenda de Madrid (400). Pinazo lleva un accesorio por nivel.
+- **Insignias:** Primera reseña, Buena pluma, Ruta del vermut, Cultureta, Pulmón verde, Escapador/a, Vecino/a de barrio, Útil para la comunidad y Racha de 3 findes.
+- Al valorar se ven los puntos ganados, las insignias nuevas y la subida de nivel. El progreso completo está en Mi cuenta. En Mis planes, Pinazo avisa «¿Qué tal el finde?» si un plan de los últimos 10 días tiene paradas sin valorar.
+- **Moderación:** en `/admin`, «Reseñas por revisar» lista las pendientes y las publicadas con denuncias, sin mostrar quién las escribió. Publicar borra sus denuncias; cada acción queda en el registro.
+- «Descargar mis datos» incluye también tus reseñas.
 
 ## Tiempo (Open-Meteo)
 - Previsión de 16 días por horas de [Open-Meteo](https://open-meteo.com), gratis y sin clave; se pide desde el navegador con caché de 1 hora (`src/lib/weather.ts`).

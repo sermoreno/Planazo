@@ -3,8 +3,10 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Notice, PasswordField, PasswordRules, TextField } from '@/components/auth/AuthLayout'
 import { PremiumNotice } from '@/components/PremiumNotice'
+import { ProgressCard } from '@/components/Reviews'
 import { Button } from '@/components/ui/button'
 import { AUTH_MESSAGES, AuthError, deleteAccount, exportMyData, isAdmin, passwordIssues, ROLE_LABEL, signOut, updateDisplayName, updateEmail, updatePassword, useUser, type AuthErrorCode } from '@/lib/auth'
+import { myReviews } from '@/lib/reviews'
 import { FREE_LIMIT, listSaved } from '@/lib/store'
 import { supabase } from '@/lib/supabase'
 
@@ -51,6 +53,7 @@ export default function Account() {
         {!supabase && <p className="mt-3 text-xs text-noche-600">Modo demo: la cuenta vive solo en este navegador.</p>}
       </section>
 
+      <ProgressCard />
       <NameForm current={user.display_name} />
       <EmailForm current={user.email} />
       <PasswordForm />
@@ -60,7 +63,7 @@ export default function Account() {
         <p className="text-[15px] text-noche-600">¿Has entrado en un ordenador que no es tuyo o has perdido el móvil? Cierra la sesión en todos los dispositivos a la vez.</p>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={() => out(true)}><LogOut className="h-4 w-4" aria-hidden /> Cerrar sesión en todos</Button>
-          <Button variant="ghost" onClick={async () => exportMyData(await listSaved().catch(() => []))}><Download className="h-4 w-4" aria-hidden /> Descargar mis datos</Button>
+          <Button variant="ghost" onClick={async () => exportMyData(await listSaved().catch(() => []), myReviews())}><Download className="h-4 w-4" aria-hidden /> Descargar mis datos</Button>
         </div>
       </section>
 

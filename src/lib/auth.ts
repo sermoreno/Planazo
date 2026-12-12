@@ -198,10 +198,10 @@ export async function updateEmail(email: string): Promise<'confirm' | 'done'> {
   return 'confirm'
 }
 
-/** Descarga de mis datos (perfil y planes guardados) en JSON. */
-export async function exportMyData(plans: unknown[]) {
+/** Descarga de mis datos (perfil, planes guardados y reseñas) en JSON. */
+export async function exportMyData(plans: unknown[], reviews: unknown[] = []) {
   const u = state.user; if (!u) return
-  const data = { exportado: new Date().toISOString(), cuenta: { email: u.email, nombre: u.display_name, plan: u.plan_tier, rol: u.role }, planes: plans }
+  const data = { exportado: new Date().toISOString(), cuenta: { email: u.email, nombre: u.display_name, plan: u.plan_tier, rol: u.role }, planes: plans, resenas: reviews }
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }))
   const a = document.createElement('a'); a.href = url; a.download = 'planazo-mis-datos.json'; a.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)

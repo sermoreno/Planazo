@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { EmptyState } from '@/components/EmptyState'
 import { LoginForm } from '@/components/LoginForm'
+import { WeekendPrompt } from '@/components/Reviews'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -43,6 +44,7 @@ export default function MyPlans() {
         </div>
         <Button asChild><Link to="/plan/nuevo"><Plus className="h-5 w-5" aria-hidden /> Nuevo plan</Link></Button>
       </div>
+      <WeekendPrompt plans={plans} />
       <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {plans.map((p, i) => {
           const first = p.slots.map((s) => getPlace(s.place_id)).find((pl) => pl && placePhoto(pl.name))

@@ -1,4 +1,4 @@
-import { CheckCircle2, Crown, History, MailWarning, RefreshCw, Search, ShieldCheck, Users } from 'lucide-react'
+import { CheckCircle2, Crown, Flag, History, MailWarning, RefreshCw, Search, ShieldCheck, Star, Users } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Notice } from '@/components/auth/AuthLayout'
 import { EmptyState } from '@/components/EmptyState'
@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { listAudit, listUsers, setPlan, setRole, type AdminUser, type AuditEntry } from '@/lib/admin'
 import { AUTH_MESSAGES, AuthError, isAdmin, ROLE_LABEL, useUser, type AuthErrorCode, type User } from '@/lib/auth'
+import { getPlace } from '@/lib/places'
+import { adminReviewQueue, adminSetReviewStatus, REPORT_REASONS, ReviewError, TAG_LABEL, type QueueItem } from '@/lib/reviews'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 
@@ -91,13 +93,15 @@ export default function Admin() {
         </ul>
       </section>
 
+      <ModerationQueue onChanged={load} />
+
       <section aria-labelledby="registro" className="mt-10">
         <h2 id="registro" className="flex items-center gap-2 text-xl font-extrabold"><History className="h-5 w-5" aria-hidden /> Últimos cambios</h2>
         <p className="mt-1 text-sm text-noche-600">Cada cambio de plan o de rol queda registrado y no se puede borrar desde la app.</p>
         <ul className={box + ' mt-3 divide-y divide-noche/5 py-1 sm:py-1'}>
           {audit.length ? audit.map((a) => (
             <li key={a.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-2.5 text-[15px]">
-              <span>{a.action === 'principal_admin' ? <><b className="break-all">{who(a.target_id)}</b> pasa a ser admin principal</> :
+              <span>{a.action === 'review_status' ? <><b className="break-all">{who(a.actor_id)}</b> moderó una reseña: {REVIEW_STATUS[a.detail.from ?? ''] ?? a.detail.from} → {REVIEW_STATUS[a.detail.to ?? ''] ?? a.detail.to}</> : a.action === 'principal_admin' ? <><b className="break-all">{who(a.target_id)}</b> pasa a ser admin principal</> :
                 <><b className="break-all">{who(a.actor_id)}</b> {a.action === 'set_plan' ? 'cambió el plan de' : 'cambió el rol de'} <b className="break-all">{who(a.target_id)}</b>: {label(a)}</>}</span>
               <span className="text-sm text-noche-600">{ago(a.created_at)}</span>
             </li>
@@ -105,6 +109,48 @@ export default function Admin() {
         </ul>
       </section>
     </main>
+  )
+}
+
+const REVIEW_STATUS: Record<string, string> = { published: 'Publicada', pending: 'Pendiente', hidden: 'Oculta' }
+const REASON = Object.fromEntries(REPORT_REASONS.map((r) => [r.id, r.label])) as Record<string, string>
+
+/** Cola de moderación de reseñas: pendientes (filtro automático o 3 denuncias) y publicadas con alguna denuncia. */
+function ModerationQueue({ onChanged }: { onChanged: () => Promise<void> }) {
+  const [items, setItems] = useState<QueueItem[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState<string | null>(null)
+  const load = useCallback(() => { adminReviewQueue().then(setItems).catch((e) => { setError(e instanceof ReviewError ? e.message : 'No se pudo cargar la cola.'); setItems([]) }) }, [])
+  useEffect(() => { load() }, [load])
+  const act = async (id: string, status: 'published' | 'hidden') => {
+    setBusy(id)
+    try { await adminSetReviewStatus(id, status); setItems((l) => l?.filter((x) => x.id !== id) ?? l); void onChanged() } catch (e) { setError(e instanceof ReviewError ? e.message : 'No se pudo cambiar.') } finally { setBusy(null) }
+  }
+  return (
+    <section aria-labelledby="moderacion" className="mt-10">
+      <h2 id="moderacion" className="flex items-center gap-2 text-xl font-extrabold"><Flag className="h-5 w-5" aria-hidden /> Reseñas por revisar {items && items.length > 0 && <Badge>{items.length}</Badge>}</h2>
+      <p className="mt-1 text-sm text-noche-600">Pendientes por el filtro automático o por 3 denuncias, y publicadas con alguna denuncia. No se muestra quién las escribió.</p>
+      {error && <div className="mt-3"><Notice tone="error">{error}</Notice></div>}
+      <ul className="mt-3 space-y-3">
+        {!items ? <li><Skeleton className="h-24" /></li> : !items.length ? <li className={box + ' text-noche-600'}>No hay nada por revisar.</li> : items.map((x) => (
+          <li key={x.id} className={box}>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+              <b className="text-base">{getPlace(x.place_id)?.name ?? 'Sitio'}</b>
+              <span className="inline-flex items-center gap-0.5 font-bold"><Star className="h-4 w-4 fill-amber-400 text-amber-400" aria-hidden />{x.rating}</span>
+              <Badge className={x.status === 'pending' ? '' : 'bg-noche/5 text-noche'}>{REVIEW_STATUS[x.status]}</Badge>
+              {x.reports > 0 && <span className="font-semibold text-coral-700">{x.reports} {x.reports === 1 ? 'denuncia' : 'denuncias'}: {x.reasons.map((r) => REASON[r] ?? r).join(', ')}</span>}
+              <span className="text-noche-600">{ago(x.created_at)}</span>
+            </div>
+            {x.tags.length > 0 && <p className="mt-1 text-sm text-noche-600">{x.tags.map((t) => TAG_LABEL[t] ?? t).join(' · ')}</p>}
+            <p className="mt-1 whitespace-pre-wrap text-[15px]">{x.body || <span className="text-noche-600">(sin comentario)</span>}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button size="sm" variant="secondary" disabled={busy === x.id} onClick={() => act(x.id, 'published')}>Publicar</Button>
+              <Button size="sm" variant="outline" disabled={busy === x.id} onClick={() => act(x.id, 'hidden')}>Ocultar</Button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 
