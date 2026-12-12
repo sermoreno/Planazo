@@ -30,6 +30,8 @@ export const MAX_BODY = 500
 
 export interface PlaceRating { n: number; avg: number; bayes: number; verified_n: number; tags: Partial<Record<ReviewTag, number>> }
 export interface MyReview {
+  /** Id en el servidor (no existe en modo demo). */
+  id?: string
   place_id: string
   itinerary_id: string | null
   rating: number
@@ -51,6 +53,10 @@ let mine = new Map<string, MyReview>()
 let mineFor: string | null = null
 /** Votos «útil» que han recibido mis reseñas (Fase 2). */
 let helpfulReceived = 0
+/** Fase 3: mis valoraciones de planes completos, mis fotos y las medias por zona. */
+let myPlans = new Map<string, PlanReview>()
+let myPhotos: MyPhoto[] = []
+let zoneRatings = new Map<string, ZoneRating>()
 let ratingsLoaded = false
 /** false si la base de datos todavía no tiene la migración 0006. */
 let available = true
@@ -108,7 +114,10 @@ const missingTable = (e: { code?: string; message?: string } | null) => !!e && (
 export async function loadRatings(force = false) {
   if (ratingsLoaded && !force) return
   ratingsLoaded = true
-  if (!supabase) { ratings = aggregate(Object.values(readDemo()).flat()); return emit() }
+  if (!supabase) { ratings = aggregate(Object.values(readDemo()).flat()); zoneRatings = aggregateZones(Object.values(readJson<Record<string, PlanReview[]>>(PLANS_KEY, {})).flat()); return emit() }
+  void supabase.from('zone_ratings').select('zone,n,avg,bayes,fit_budget_pct,fit_time_pct').limit(500).then(({ data: z }) => {
+    zoneRatings = new Map(((z ?? []) as ZoneRating[]).map((r) => [r.zone, { ...r, avg: Number(r.avg), bayes: Number(r.bayes) }])); emit()
+  })
   const { data, error } = await supabase.from('place_ratings').select('place_id,n,avg,bayes,verified_n,tag_counts').limit(5000)
   if (error) { if (missingTable(error)) available = false; console.warn('[Planazo] Sin medias de reseñas', error.message); return emit() }
   ratings = new Map((data ?? []).map((r) => [r.place_id as string, { n: r.n, avg: Number(r.avg), bayes: Number(r.bayes), verified_n: r.verified_n, tags: r.tag_counts ?? {} }]))
@@ -121,11 +130,23 @@ export async function loadMine(force = false) {
   if (key === mineFor && !force) return
   mineFor = key
   if (!me) { mine = new Map(); return emit() }
-  if (!supabase) { mine = new Map((readDemo()[me.id] ?? []).map((r) => [r.place_id, r])); helpfulReceived = demoHelpful(me.id); return emit() }
+  if (!supabase) {
+    mine = new Map((readDemo()[me.id] ?? []).map((r) => [r.place_id, r])); helpfulReceived = demoHelpful(me.id)
+    myPlans = new Map((readJson<Record<string, PlanReview[]>>(PLANS_KEY, {})[me.id] ?? []).map((r) => [r.itinerary_id!, r]))
+    myPhotos = readJson<Record<string, MyPhoto[]>>(PHOTOS_KEY, {})[me.id] ?? []
+    return emit()
+  }
   const [{ data, error }, prog] = await Promise.all([
-    supabase.from('reviews').select('place_id,itinerary_id,rating,tags,body,verified,status,created_at').eq('user_id', me.id).limit(2000),
+    supabase.from('reviews').select('id,place_id,itinerary_id,rating,tags,body,verified,status,created_at').eq('user_id', me.id).limit(2000),
     supabase.rpc('get_my_progress'),
   ])
+  // Fase 3 (0008): si las tablas no existen, se sigue sin ellas.
+  const [plansRes, photosRes] = await Promise.all([
+    supabase.from('plan_reviews').select('itinerary_id,zone,rating,fit_budget,fit_time,body,status,created_at').eq('user_id', me.id).limit(500),
+    supabase.from('review_photos').select('id,review_id,path,status,created_at').eq('user_id', me.id).limit(500),
+  ])
+  myPlans = new Map(((plansRes.data ?? []) as PlanReview[]).filter((r) => r.itinerary_id).map((r) => [r.itinerary_id!, { ...r, body: r.body ?? '' }]))
+  myPhotos = (photosRes.data ?? []) as MyPhoto[]
   if (error) { if (missingTable(error)) available = false; return emit() }
   mine = new Map((data ?? []).map((r) => [r.place_id as string, { ...r, body: r.body ?? '' } as MyReview]))
   helpfulReceived = prog.error ? 0 : Number((prog.data as { helpful_received?: number } | null)?.helpful_received ?? 0) // sin la 0007, 0
@@ -135,9 +156,9 @@ export async function loadMine(force = false) {
 /** Mi progreso (puntos, nivel, insignias, racha). Se recalcula al cambiar mis reseñas. */
 export function useProgress() {
   useReviews()
-  return progressOf(myReviews(), helpfulReceived)
+  return currentProgress()
 }
-export const currentProgress = () => progressOf(myReviews(), helpfulReceived)
+export const currentProgress = () => progressOf(myReviews(), helpfulReceived, { plans: [...myPlans.values()].filter((p) => p.status === 'published'), photos: myPhotos.filter((p) => p.status === 'published').length })
 
 /** Medias y reseñas propias, cargadas al usarse por primera vez y al cambiar de cuenta. */
 export function useReviews() {
@@ -256,6 +277,8 @@ export const formatRating = (n: number) => n.toFixed(1).replace('.', ',')
 export interface PublicReview {
   id: string; rating: number; tags: ReviewTag[]; body: string | null; verified: boolean; created_at: string
   level: string; helpful: number; voted: boolean; reported: boolean; mine: boolean
+  /** Rutas de fotos aprobadas (en modo demo, la propia imagen). Se convierten en URLs con photoUrls(). */
+  photos?: string[]
 }
 export type ReportReason = 'spam' | 'ofensivo' | 'falso' | 'otro'
 export const REPORT_REASONS: { id: ReportReason; label: string }[] = [
@@ -269,7 +292,8 @@ export async function getPlaceReviews(placeId: string): Promise<PublicReview[]> 
     return Object.entries(all).flatMap(([uid, rs]) => rs.filter((r) => r.place_id === placeId && r.status === 'published').map((r) => {
       const id = demoId(uid, r.place_id), v = votes[id] ?? []
       return { id, rating: r.rating, tags: r.tags, body: r.body || null, verified: r.verified, created_at: r.created_at,
-        level: progressOf(all[uid] ?? [], demoHelpful(uid)).level.level.name, helpful: v.length, voted: v.includes(me), reported: false, mine: uid === me }
+        level: progressOf(all[uid] ?? [], demoHelpful(uid)).level.level.name, helpful: v.length, voted: v.includes(me), reported: false, mine: uid === me,
+        photos: (readJson<Record<string, MyPhoto[]>>(PHOTOS_KEY, {})[uid] ?? []).filter((ph) => ph.place_id === placeId && ph.status === 'published').map((ph) => ph.path) }
     })).sort((a, b) => b.helpful - a.helpful || Number(b.verified) - Number(a.verified) || b.created_at.localeCompare(a.created_at))
   }
   const { data, error } = await supabase.rpc('get_place_reviews', { p_place: placeId, p_limit: 20 })
@@ -326,4 +350,201 @@ export async function adminSetReviewStatus(id: string, status: 'published' | 'hi
   const { error } = await supabase.rpc('admin_set_review_status', { p_review: id, p_status: status })
   if (error) throw new ReviewError('No se pudo cambiar el estado.')
   void loadRatings(true)
+}
+
+// ---------- Fase 3: plan completo, zonas, top del mes, fotos y resumen con IA ----------
+const readJson = <T,>(k: string, d: T): T => { try { const v = localStorage.getItem(k); return v ? (JSON.parse(v) as T) : d } catch { return d } }
+const writeJson = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { throw new ReviewError('No queda espacio en este navegador (modo demo).') } }
+const PLANS_KEY = 'pz_plan_reviews', PHOTOS_KEY = 'pz_review_photos'
+
+export interface PlanReview {
+  itinerary_id: string | null; zone: string; rating: number; fit_budget: boolean | null; fit_time: boolean | null
+  body: string; status: 'published' | 'pending' | 'hidden'; created_at: string
+}
+export interface ZoneRating { zone: string; n: number; avg: number; bayes: number; fit_budget_pct: number | null; fit_time_pct: number | null }
+export interface MyPhoto { id: string; review_id?: string; place_id?: string; path: string; status: 'pending' | 'published' | 'hidden'; created_at: string }
+export const PLAN_BODY_MAX = 300
+
+export const myPlanReviewOf = (itineraryId: string) => myPlans.get(itineraryId)
+export const zoneRatingOf = (zone: string) => zoneRatings.get(zone)
+/** Mis fotos de un sitio (las pendientes también, para que veas que están en revisión). */
+export const myPhotosOf = (placeId: string) => {
+  const r = mine.get(placeId)
+  return myPhotos.filter((p) => (p.place_id ? p.place_id === placeId : !!r?.id && p.review_id === r.id))
+}
+
+function aggregateZones(list: PlanReview[]) {
+  const by = new Map<string, PlanReview[]>()
+  list.filter((r) => r.status === 'published').forEach((r) => by.set(r.zone, [...(by.get(r.zone) ?? []), r]))
+  const pct = (rs: PlanReview[], k: 'fit_budget' | 'fit_time') => { const a = rs.filter((r) => r[k] != null); return a.length ? Math.round((100 * a.filter((r) => r[k]).length) / a.length) : null }
+  return new Map([...by].map(([zone, rs]) => {
+    const sum = rs.reduce((a, r) => a + r.rating, 0)
+    return [zone, { zone, n: rs.length, avg: round2(sum / rs.length), bayes: round2((PRIOR_N * PRIOR + sum) / (PRIOR_N + rs.length)), fit_budget_pct: pct(rs, 'fit_budget'), fit_time_pct: pct(rs, 'fit_time') }]
+  }))
+}
+
+/** Valora el plan completo (o actualiza la valoración). */
+export async function savePlanReview(input: { itinerary_id: string; zone: string; rating: number; fit_budget: boolean | null; fit_time: boolean | null; body: string }): Promise<PlanReview> {
+  const me = currentUser()
+  if (!me) throw new ReviewError('Entra en tu cuenta para valorar.')
+  const row = { ...input, rating: Math.min(5, Math.max(1, Math.round(input.rating))), body: input.body.trim().slice(0, PLAN_BODY_MAX) }
+  let saved: PlanReview
+  if (!supabase) {
+    const all = readJson<Record<string, PlanReview[]>>(PLANS_KEY, {})
+    const prev = (all[me.id] ?? []).find((r) => r.itinerary_id === row.itinerary_id)
+    saved = { ...row, status: 'published', created_at: prev?.created_at ?? new Date().toISOString() }
+    all[me.id] = [saved, ...(all[me.id] ?? []).filter((r) => r.itinerary_id !== row.itinerary_id)]
+    writeJson(PLANS_KEY, all)
+    zoneRatings = aggregateZones(Object.values(all).flat())
+  } else {
+    const exists = myPlans.has(row.itinerary_id)
+    const values = { zone: row.zone, rating: row.rating, fit_budget: row.fit_budget, fit_time: row.fit_time, body: row.body || null }
+    const q = exists
+      ? supabase.from('plan_reviews').update(values).eq('user_id', me.id).eq('itinerary_id', row.itinerary_id)
+      : supabase.from('plan_reviews').insert({ ...values, itinerary_id: row.itinerary_id })
+    const { data, error } = await q.select('itinerary_id,zone,rating,fit_budget,fit_time,body,status,created_at').single()
+    if (error) {
+      const m = `${error.message} ${(error as { hint?: string }).hint ?? ''}`
+      throw new ReviewError(/PLAN_NOT_DONE/.test(m) ? 'Solo se pueden valorar planes guardados desde el día del plan.' : /REVIEW_LOCKED/.test(m) ? `Solo se puede editar durante ${EDIT_DAYS} días.` : missingTable(error) ? 'Falta ejecutar 0008_reviews_plans_photos.sql en Supabase.' : friendly(error))
+    }
+    saved = { ...(data as PlanReview), body: data.body ?? '' }
+    void loadRatings(true)
+  }
+  myPlans = new Map(myPlans).set(row.itinerary_id, saved)
+  emit()
+  return saved
+}
+
+// Top del mes (se pide una vez por visita).
+export interface TopEntry { place_id: string; n: number; avg: number; score: number }
+let topCache: Promise<TopEntry[]> | null = null
+export function getMonthlyTop(): Promise<TopEntry[]> {
+  if (topCache) return topCache
+  topCache = (async () => {
+    if (!supabase) {
+      const since = Date.now() - 30 * 864e5
+      const recent = Object.values(readDemo()).flat().filter((r) => r.status === 'published' && new Date(r.created_at).getTime() > since)
+      const by = new Map<string, number[]>()
+      recent.forEach((r) => by.set(r.place_id, [...(by.get(r.place_id) ?? []), r.rating]))
+      return [...by].map(([place_id, rs]) => { const sum = rs.reduce((a, b) => a + b, 0); return { place_id, n: rs.length, avg: round2(sum / rs.length), score: (2 * PRIOR + sum) / (2 + rs.length) } }).sort((a, b) => b.score - a.score)
+    }
+    const { data, error } = await supabase.rpc('get_monthly_top', { p_days: 30, p_limit: 120 })
+    if (error) return []
+    return ((data ?? []) as TopEntry[]).map((t) => ({ ...t, avg: Number(t.avg), score: Number(t.score) }))
+  })()
+  return topCache
+}
+
+// ---------- fotos ----------
+const BUCKET = 'review-photos'
+/** Reduce la foto en el navegador (lado mayor 1280 px, WebP) antes de subirla: menos datos y sin metadatos EXIF. */
+async function shrink(file: File, max = 1280, quality = 0.8): Promise<Blob> {
+  if (!/^image\/(jpeg|png|webp|heic|heif)$/.test(file.type)) throw new ReviewError('Elige una foto (JPG, PNG o WebP).')
+  if (file.size > 15 * 1024 * 1024) throw new ReviewError('La foto es demasiado grande (máximo 15 MB).')
+  const bmp = await createImageBitmap(file).catch(() => { throw new ReviewError('No se pudo leer la foto.') })
+  const k = Math.min(1, max / Math.max(bmp.width, bmp.height))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(bmp.width * k); canvas.height = Math.round(bmp.height * k)
+  canvas.getContext('2d')!.drawImage(bmp, 0, 0, canvas.width, canvas.height)
+  const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, 'image/webp', quality))
+  if (!blob) throw new ReviewError('No se pudo preparar la foto.')
+  return blob
+}
+const toDataUrl = (b: Blob) => new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = rej; r.readAsDataURL(b) })
+
+/** Añade una foto a mi reseña de un sitio. Queda pendiente hasta que un admin la aprueba (en modo demo, publicada). */
+export async function addReviewPhoto(placeId: string, file: File): Promise<MyPhoto> {
+  const me = currentUser()
+  if (!me) throw new ReviewError('Entra en tu cuenta para subir fotos.')
+  const review = mine.get(placeId)
+  if (!review) throw new ReviewError('Primero valora el sitio.')
+  if (myPhotosOf(placeId).length >= 3) throw new ReviewError('Máximo 3 fotos por reseña.')
+  const blob = await shrink(file, supabase ? 1280 : 960, supabase ? 0.8 : 0.7)
+  let photo: MyPhoto
+  if (!supabase) {
+    photo = { id: crypto.randomUUID(), place_id: placeId, path: await toDataUrl(blob), status: 'published', created_at: new Date().toISOString() }
+    const all = readJson<Record<string, MyPhoto[]>>(PHOTOS_KEY, {})
+    all[me.id] = [...(all[me.id] ?? []), photo]
+    writeJson(PHOTOS_KEY, all)
+  } else {
+    if (!review.id) throw new ReviewError('Vuelve a cargar la página e inténtalo de nuevo.')
+    const path = `${me.id}/${crypto.randomUUID()}.webp`
+    const up = await supabase.storage.from(BUCKET).upload(path, blob, { contentType: 'image/webp', upsert: false })
+    if (up.error) throw new ReviewError(/bucket|not found/i.test(up.error.message) ? 'Falta ejecutar 0008_reviews_plans_photos.sql en Supabase.' : 'No se pudo subir la foto.')
+    const { data, error } = await supabase.from('review_photos').insert({ review_id: review.id, path }).select('id,review_id,path,status,created_at').single()
+    if (error) {
+      await supabase.storage.from(BUCKET).remove([path])
+      throw new ReviewError(/PHOTO_LIMIT/.test(error.message) ? 'Máximo 3 fotos por reseña.' : /REVIEW_RATE_LIMIT/.test(error.message) ? 'Has subido muchas fotos hoy. ¡Vuelve mañana!' : 'No se pudo guardar la foto.')
+    }
+    photo = data as MyPhoto
+  }
+  myPhotos = [...myPhotos, photo]
+  emit()
+  return photo
+}
+
+export async function removeReviewPhoto(photo: MyPhoto) {
+  const me = currentUser()
+  if (!me) return
+  if (!supabase) {
+    const all = readJson<Record<string, MyPhoto[]>>(PHOTOS_KEY, {})
+    all[me.id] = (all[me.id] ?? []).filter((p) => p.id !== photo.id)
+    writeJson(PHOTOS_KEY, all)
+  } else {
+    const { error } = await supabase.from('review_photos').delete().eq('id', photo.id)
+    if (error) throw new ReviewError('No se pudo borrar la foto.')
+    await supabase.storage.from(BUCKET).remove([photo.path])
+  }
+  myPhotos = myPhotos.filter((p) => p.id !== photo.id)
+  emit()
+}
+
+/** URLs para mostrar fotos (el bucket es privado: enlaces firmados de 1 hora). En modo demo la ruta ya es la imagen. */
+const urlCache = new Map<string, string>()
+export async function photoUrls(paths: string[]): Promise<Record<string, string>> {
+  if (!supabase) return Object.fromEntries(paths.map((p) => [p, p]))
+  const missing = paths.filter((p) => !urlCache.has(p))
+  if (missing.length) {
+    const { data } = await supabase.storage.from(BUCKET).createSignedUrls(missing, 3600)
+    ;(data ?? []).forEach((d) => { if (d.signedUrl && d.path) urlCache.set(d.path, d.signedUrl) })
+  }
+  return Object.fromEntries(paths.filter((p) => urlCache.has(p)).map((p) => [p, urlCache.get(p)!]))
+}
+
+// ---------- moderación de fotos (admins) ----------
+export interface PhotoQueueItem { id: string; path: string; created_at: string; place_id: string; rating: number; body: string | null }
+export async function adminPhotoQueue(): Promise<PhotoQueueItem[]> {
+  if (!supabase) return []
+  const { data, error } = await supabase.rpc('admin_photo_queue')
+  if (error) throw new ReviewError(/PGRST202|admin_photo_queue/.test(`${error.code} ${error.message}`) ? 'Falta ejecutar 0008_reviews_plans_photos.sql en Supabase.' : 'No se pudo cargar la cola de fotos.')
+  return (data ?? []) as PhotoQueueItem[]
+}
+export async function adminSetPhotoStatus(id: string, status: 'published' | 'hidden') {
+  if (!supabase) return
+  const { error } = await supabase.rpc('admin_set_photo_status', { p_photo: id, p_status: status })
+  if (error) throw new ReviewError('No se pudo cambiar el estado de la foto.')
+}
+
+// ---------- resumen de opiniones ----------
+/** Resumen sin IA: lo que más se repite en las etiquetas. También es el respaldo si la IA no está disponible. */
+export function basicSummary(placeId: string): string | null {
+  const r = ratings.get(placeId)
+  if (!r || r.n < 2) return null
+  const top = (Object.entries(r.tags) as [ReviewTag, number][]).sort((a, b) => b[1] - a[1]).slice(0, 3)
+  if (!top.length) return null
+  return `Lo que más se repite: ${top.map(([t, n]) => `${TAG_LABEL[t].toLowerCase()} (${n})`).join(', ')}.`
+}
+
+const summaryCache = new Map<string, Promise<{ text: string; basedOn: number } | null>>()
+/** «Resumen de Pinazo» con IA (solo Premium y admins: la función lo comprueba). null si no hay o no está disponible. */
+export function getAiSummary(placeId: string): Promise<{ text: string; basedOn: number } | null> {
+  if (!supabase || import.meta.env.VITE_AI_FUNCTION === '0') return Promise.resolve(null)
+  let p = summaryCache.get(placeId)
+  if (!p) {
+    p = supabase.functions.invoke('review-summary', { body: { place_id: placeId } })
+      .then(({ data, error }) => (!error && data?.summary ? { text: String(data.summary), basedOn: Number(data.based_on ?? 0) } : null))
+      .catch(() => null)
+    summaryCache.set(placeId, p)
+  }
+  return p
 }

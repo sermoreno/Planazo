@@ -18,6 +18,7 @@ Sin credenciales funciona en **modo demo** (datos en el navegador y planificador
 4. Y después `supabase/migrations/0004_roles_security.sql` (roles, panel de admin y revisión de seguridad). Es repetible y no borra datos.
 5. Para las reseñas, `supabase/migrations/0006_reviews.sql` (después de la 0005). Es repetible y no borra datos.
 6. Para la comunidad de reseñas (votos «útil», denuncias, niveles), `supabase/migrations/0007_reviews_community.sql` (después de la 0006). Es repetible y no borra datos.
+7. Para valorar planes, las fotos y el resumen de opiniones, `supabase/migrations/0008_reviews_plans_photos.sql` (después de la 0007). Crea el bucket privado `review-photos`. Es repetible y no borra datos.
 
 ### Roles y administrador principal
 - Roles: `user` (por defecto), `admin` y `owner` (admin principal, solo puede haber uno). Se guardan en `profiles.role` y nadie puede cambiarse el rol ni el plan desde la app.
@@ -62,6 +63,14 @@ VITE_SUPABASE_ANON_KEY=eyJ...
 - Al valorar se ven los puntos ganados, las insignias nuevas y la subida de nivel. El progreso completo está en Mi cuenta. En Mis planes, Pinazo avisa «¿Qué tal el finde?» si un plan de los últimos 10 días tiene paradas sin valorar.
 - **Moderación:** en `/admin`, «Reseñas por revisar» lista las pendientes y las publicadas con denuncias, sin mostrar quién las escribió. Publicar borra sus denuncias; cada acción queda en el registro.
 - «Descargar mis datos» incluye también tus reseñas.
+
+## Reseñas: planes, zonas, fotos e IA (Fase 3)
+- **Valorar el plan entero:** al terminar un plan vivido (fecha pasada) se puede puntuar el conjunto (1 a 5), decir si encajó con el presupuesto y con el tiempo, y dejar un consejo corto. Suma 10 puntos y cuenta para la insignia «Crítico/a de planes».
+- **Zonas y escapadas:** en Explorar, la cabecera de cada zona muestra la nota media de los planes hechos allí (y el % dentro de presupuesto) y la media de las reseñas de sus sitios. Arriba de la lista aparece «Lo mejor del mes»: los 3 sitios mejor valorados de la zona en los últimos 30 días (`get_monthly_top`, media bayesiana).
+- **Fotos:** hasta 3 por reseña, que se reducen en el móvil a WebP de 1280 px antes de subir (bucket privado `review-photos`, máximo 1,5 MB). Ninguna foto se ve en público hasta que un admin la publica en `/admin` → «Fotos por revisar». Cada foto publicada suma 5 puntos (insignia «Ojo de fotógrafo/a»).
+- **Resumen de opiniones:** con 3 o más reseñas con texto, Premium (y admins) ven un resumen escrito por la IA (Edge Function `review-summary`, se guarda en caché y solo se rehace con 3 reseñas nuevas o cada 14 días). En Gratis se ve un resumen básico a partir de las etiquetas.
+- **Pinazo usa las notas:** al replanificar conoce la nota y el número de reseñas de cada sitio y prefiere los bien valorados.
+- `review-summary` se despliega con el mismo workflow. A mano: `supabase functions deploy review-summary --no-verify-jwt`.
 
 ## Tiempo (Open-Meteo)
 - Previsión de 16 días por horas de [Open-Meteo](https://open-meteo.com), gratis y sin clave; se pide desde el navegador con caché de 1 hora (`src/lib/weather.ts`).

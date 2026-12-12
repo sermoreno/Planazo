@@ -12,7 +12,7 @@ import { TILES, TILES_ATTR, TILES_MAX_ZOOM, TILES_SUBDOMAINS } from '@/lib/tiles
 import { ACCESS_NOTE } from '@/lib/escapadas'
 import { cn, distanceKm, durationLabel, euros } from '@/lib/utils'
 import { ZONES, type Region, type Zone } from '@/lib/zones'
-import { RatingText } from '@/components/Reviews'
+import { MonthTop, RatingText, ZoneRatingLine } from '@/components/Reviews'
 
 const SOL = { lat: 40.4169, lng: -3.7035 }
 
@@ -215,6 +215,7 @@ export default function Explore() {
               ))}
             </div>
             <div className="flex-1 overflow-y-auto px-4 pb-6 pt-3">
+              {tab !== 'trayectos' && <MonthTop zone={zone} onPick={openPlace} />}
               {tab !== 'trayectos' && (
                 <ul className="space-y-2.5">
                   {(tab === 'comer' ? food : fun).length === 0 && <li className="rounded-card bg-white p-4 text-sm text-noche-600 shadow-soft">En esta zona aún no tenemos sitios de este tipo. Prueba la otra pestaña o una zona vecina.</li>}
@@ -258,6 +259,7 @@ function ZoneHeader({ zone, onClose }: { zone: Zone; onClose: () => void }) {
         <h2 className="mt-0.5 pr-10 text-xl font-extrabold leading-tight lg:text-2xl">{zone.name}</h2>
         <p className="mt-1 hidden text-sm text-white/85 sm:block">{zone.blurb}</p>
         {zone.access && <p className="mt-1.5 flex items-start gap-1.5 text-[13px] font-semibold text-white/90"><TrainFront className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden /><span>{zone.access} <span className="font-normal text-white/75">{ACCESS_NOTE}</span></span></p>}
+        <ZoneRatingLine zone={zone} />
       </div>
     </div>
   )

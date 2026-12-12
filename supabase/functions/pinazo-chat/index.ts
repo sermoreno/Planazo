@@ -121,6 +121,18 @@ function publicKey(req: Request): string {
 }
 
 const clip = (s: unknown, n: number) => String(s ?? '').slice(0, n)
+
+interface Rating { place_id: string; n: number; avg: number; tag_counts: Record<string, number> }
+const TAG_LABEL: Record<string, string> = {
+  vistas: 'buenas vistas', ambiente: 'buen ambiente', ninos: 'ideal con niños', tranquilo: 'tranquilo', 'calidad-precio': 'buena calidad-precio',
+  repetiria: 'repetiría', colas: 'colas largas', caro: 'caro para lo que es', ruido: 'mucho ruido',
+}
+/** «4,6 de 5 (38 reseñas): buenas vistas». Solo con 2 reseñas o más. */
+function ratingNote(r: Rating | undefined) {
+  if (!r || r.n < 2) return undefined
+  const top = Object.entries(r.tag_counts ?? {}).filter(([, c]) => c / r.n >= 0.25).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([t]) => TAG_LABEL[t]).filter(Boolean)
+  return `${Number(r.avg).toFixed(1).replace('.', ',')} de 5 (${r.n} reseñas)${top.length ? ': ' + top.join(', ') : ''}`
+}
 const HHMM = /^\d{2}:\d{2}$/
 
 Deno.serve(async (req) => {
@@ -162,6 +174,9 @@ Deno.serve(async (req) => {
     const all = data as Place[]
     const byId = new Map(all.map((p) => [p.id, p]))
     const list = candidates(all, plan)
+    // Medias de reseñas (0006): Pinazo las usa al recomendar. Sin la tabla, se sigue sin ellas.
+    const { data: rated } = await sb.from('place_ratings').select('place_id,n,avg,tag_counts').limit(5000)
+    const ratings = new Map(((rated ?? []) as Rating[]).map((r) => [r.place_id, r]))
 
     const context = plan
       ? `Plan actual: "${plan.title}"
@@ -169,10 +184,11 @@ Deno.serve(async (req) => {
 - Intereses: ${plan.prefs.interests.join(', ') || 'sin especificar'} · Cómo quiere sentirse: ${plan.prefs.mood || 'sin especificar'}
 - Horario: ${plan.prefs.constraints.startTime ?? '10:30'}-${plan.prefs.constraints.endTime ?? '22:00'}${plan.prefs.constraints.rain ? ' · Prefiere sitios a cubierto' : ''}${plan.prefs.constraints.origin ? ` · Sale desde ${clip(plan.prefs.constraints.origin.label, 80)}` : ''}
 Paradas (en orden):
-${plan.slots.map((s) => { const p = byId.get(s.place_id); return `- ${s.day} ${s.start_time}-${s.end_time} · ${p?.name ?? '¿?'} [id ${s.place_id}] · ${p?.category ?? ''} · ${s.est_cost} € · ${p?.indoor ? 'a cubierto' : 'al aire libre'}` }).join('\n')}
+${plan.slots.map((s) => { const p = byId.get(s.place_id); return `- ${s.day} ${s.start_time}-${s.end_time} · ${p?.name ?? '¿?'} [id ${s.place_id}] · ${p?.category ?? ''} · ${s.est_cost} € · ${p?.indoor ? 'a cubierto' : 'al aire libre'}${ratingNote(ratings.get(s.place_id)) ? ` · reseñas: ${ratingNote(ratings.get(s.place_id))}` : ''}` }).join('\n')}
 ${body.weather ? `\nTiempo previsto (Open-Meteo): ${clip(body.weather, 400)}\n` : ''}${body.traffic ? `\n${clip(body.traffic, 600)}\nSi preguntan por el tráfico o cómo ir, úsalo: menciona la carretera (p. ej. «la A-3 está cargada») y propone salir antes o ir en tren/bus si hay retenciones o accidentes. Si el plan no es hoy, aclara que es el tráfico de ahora.\n` : ''}
 Lugares disponibles (JSON; horario por día sat/sun, coste en € por persona):
-${JSON.stringify(list.map((x) => ({ id: x.id, name: x.name, cat: x.category, barrio: x.neighborhood, lat: +x.lat.toFixed(4), lng: +x.lng.toFixed(4), coste: x.avg_cost_eur, min: x.avg_duration_min, horario: x.opening_hours, cubierto: x.indoor, tags: x.tags })))}`
+${JSON.stringify(list.map((x) => ({ id: x.id, name: x.name, cat: x.category, barrio: x.neighborhood, lat: +x.lat.toFixed(4), lng: +x.lng.toFixed(4), coste: x.avg_cost_eur, min: x.avg_duration_min, horario: x.opening_hours, cubierto: x.indoor, tags: x.tags, resenas: ratingNote(ratings.get(x.id)) })))}
+Algunos lugares traen "resenas" (media de valoraciones de personas de Planazo). Úsalas para recomendar y, si preguntan qué tal es un sitio, cítalas («4,6 de 5 en 38 reseñas; destacan las vistas»). No inventes valoraciones.`
       : 'La persona no tiene ningún plan abierto ahora mismo (change debe ser none).'
 
     // El contexto va como mensaje de sistema intermedio, justo después del último mensaje de la persona.

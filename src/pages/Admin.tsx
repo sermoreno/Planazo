@@ -1,4 +1,4 @@
-import { CheckCircle2, Crown, Flag, History, MailWarning, RefreshCw, Search, ShieldCheck, Star, Users } from 'lucide-react'
+import { Camera, CheckCircle2, Crown, Flag, History, MailWarning, RefreshCw, Search, ShieldCheck, Star, Users } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Notice } from '@/components/auth/AuthLayout'
 import { EmptyState } from '@/components/EmptyState'
@@ -8,7 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { listAudit, listUsers, setPlan, setRole, type AdminUser, type AuditEntry } from '@/lib/admin'
 import { AUTH_MESSAGES, AuthError, isAdmin, ROLE_LABEL, useUser, type AuthErrorCode, type User } from '@/lib/auth'
 import { getPlace } from '@/lib/places'
-import { adminReviewQueue, adminSetReviewStatus, REPORT_REASONS, ReviewError, TAG_LABEL, type QueueItem } from '@/lib/reviews'
+import { adminPhotoQueue, adminReviewQueue, adminSetPhotoStatus, adminSetReviewStatus, photoUrls, REPORT_REASONS, type PhotoQueueItem, ReviewError, TAG_LABEL, type QueueItem } from '@/lib/reviews'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 
@@ -94,6 +94,7 @@ export default function Admin() {
       </section>
 
       <ModerationQueue onChanged={load} />
+      <PhotoQueue onChanged={load} />
 
       <section aria-labelledby="registro" className="mt-10">
         <h2 id="registro" className="flex items-center gap-2 text-xl font-extrabold"><History className="h-5 w-5" aria-hidden /> Últimos cambios</h2>
@@ -101,7 +102,7 @@ export default function Admin() {
         <ul className={box + ' mt-3 divide-y divide-noche/5 py-1 sm:py-1'}>
           {audit.length ? audit.map((a) => (
             <li key={a.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-2.5 text-[15px]">
-              <span>{a.action === 'review_status' ? <><b className="break-all">{who(a.actor_id)}</b> moderó una reseña: {REVIEW_STATUS[a.detail.from ?? ''] ?? a.detail.from} → {REVIEW_STATUS[a.detail.to ?? ''] ?? a.detail.to}</> : a.action === 'principal_admin' ? <><b className="break-all">{who(a.target_id)}</b> pasa a ser admin principal</> :
+              <span>{a.action === 'photo_status' ? <><b className="break-all">{who(a.actor_id)}</b> moderó una foto: {REVIEW_STATUS[a.detail.from ?? ''] ?? a.detail.from} → {REVIEW_STATUS[a.detail.to ?? ''] ?? a.detail.to}</> : a.action === 'review_status' ? <><b className="break-all">{who(a.actor_id)}</b> moderó una reseña: {REVIEW_STATUS[a.detail.from ?? ''] ?? a.detail.from} → {REVIEW_STATUS[a.detail.to ?? ''] ?? a.detail.to}</> : a.action === 'principal_admin' ? <><b className="break-all">{who(a.target_id)}</b> pasa a ser admin principal</> :
                 <><b className="break-all">{who(a.actor_id)}</b> {a.action === 'set_plan' ? 'cambió el plan de' : 'cambió el rol de'} <b className="break-all">{who(a.target_id)}</b>: {label(a)}</>}</span>
               <span className="text-sm text-noche-600">{ago(a.created_at)}</span>
             </li>
@@ -143,6 +144,42 @@ function ModerationQueue({ onChanged }: { onChanged: () => Promise<void> }) {
             </div>
             {x.tags.length > 0 && <p className="mt-1 text-sm text-noche-600">{x.tags.map((t) => TAG_LABEL[t] ?? t).join(' · ')}</p>}
             <p className="mt-1 whitespace-pre-wrap text-[15px]">{x.body || <span className="text-noche-600">(sin comentario)</span>}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button size="sm" variant="secondary" disabled={busy === x.id} onClick={() => act(x.id, 'published')}>Publicar</Button>
+              <Button size="sm" variant="outline" disabled={busy === x.id} onClick={() => act(x.id, 'hidden')}>Ocultar</Button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+/** Cola de fotos: toda foto nueva espera aquí hasta que un admin la publica. */
+function PhotoQueue({ onChanged }: { onChanged: () => Promise<void> }) {
+  const [items, setItems] = useState<PhotoQueueItem[] | null>(null)
+  const [urls, setUrls] = useState<Record<string, string>>({})
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState<string | null>(null)
+  useEffect(() => {
+    adminPhotoQueue().then(async (l) => { setItems(l); setUrls(await photoUrls(l.map((x) => x.path))) })
+      .catch((e) => { setError(e instanceof ReviewError ? e.message : 'No se pudo cargar la cola de fotos.'); setItems([]) })
+  }, [])
+  const act = async (id: string, status: 'published' | 'hidden') => {
+    setBusy(id)
+    try { await adminSetPhotoStatus(id, status); setItems((l) => l?.filter((x) => x.id !== id) ?? l); void onChanged() } catch (e) { setError(e instanceof ReviewError ? e.message : 'No se pudo cambiar.') } finally { setBusy(null) }
+  }
+  return (
+    <section aria-labelledby="fotos" className="mt-10">
+      <h2 id="fotos" className="flex items-center gap-2 text-xl font-extrabold"><Camera className="h-5 w-5" aria-hidden /> Fotos por revisar {items && items.length > 0 && <Badge>{items.length}</Badge>}</h2>
+      <p className="mt-1 text-sm text-noche-600">Ninguna foto se ve en público hasta que la publicas. Oculta las que muestren caras reconocibles, datos personales o nada del sitio.</p>
+      {error && <div className="mt-3"><Notice tone="error">{error}</Notice></div>}
+      <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+        {!items ? <li><Skeleton className="h-40" /></li> : !items.length ? <li className={box + ' text-noche-600 sm:col-span-2'}>No hay fotos por revisar.</li> : items.map((x) => (
+          <li key={x.id} className={box}>
+            <div className="aspect-[4/3] overflow-hidden rounded-xl bg-noche/5">{urls[x.path] && <img src={urls[x.path]} alt={`Foto de una reseña de ${getPlace(x.place_id)?.name ?? 'un sitio'}`} className="h-full w-full object-cover" />}</div>
+            <p className="mt-2 flex flex-wrap items-center gap-x-2 text-sm"><b>{getPlace(x.place_id)?.name ?? 'Sitio'}</b><span className="inline-flex items-center gap-0.5 font-bold"><Star className="h-4 w-4 fill-amber-400 text-amber-400" aria-hidden />{x.rating}</span><span className="text-noche-600">{ago(x.created_at)}</span></p>
+            {x.body && <p className="mt-1 line-clamp-2 text-sm text-noche-600">{x.body}</p>}
             <div className="mt-3 flex flex-wrap gap-2">
               <Button size="sm" variant="secondary" disabled={busy === x.id} onClick={() => act(x.id, 'published')}>Publicar</Button>
               <Button size="sm" variant="outline" disabled={busy === x.id} onClick={() => act(x.id, 'hidden')}>Ocultar</Button>

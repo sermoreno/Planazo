@@ -29,6 +29,7 @@ const COMPARE: { label: string; free: Cell; premium: Cell }[] = [
   { label: 'Planes guardados', free: `Hasta ${FREE_LIMIT}`, premium: 'Ilimitados' },
   { label: 'Planes de fin de semana completo', free: false, premium: true },
   { label: 'Ideas nuevas cada viernes', free: false, premium: true },
+  { label: 'Resumen de opiniones con IA', free: false, premium: true },
   { label: 'Sin permanencia', free: true, premium: true },
 ]
 
