@@ -5,11 +5,11 @@
  *   las peticiones más comunes ("llueve", "más barato", "con niños", "quita el museo"...) con el planificador local.
  */
 import { slotsFromRaw } from './agent'
-import { getPlace, PLACES } from './places'
+import { getPlace, inSeason, PLACES, unconfirmed } from './places'
 import { adjustGlobal, alternativesFor, generateLocal, removeSlot, replaceSlot, retime, titleFor, totalCost, townOf, type GlobalAdjust } from './planner'
 import { supabase } from './supabase'
 import type { Companions, Day, Itinerary, Pace, Preferences } from './types'
-import { DAY_LABEL, euros } from './utils'
+import { DAY_LABEL, distanceKm, euros } from './utils'
 import { dateFor, dayWx, wxLabel, type Forecast } from './weather'
 
 export interface ChatMsg { role: 'user' | 'assistant'; text: string; change?: string; source?: 'ia' | 'local'; at?: number }
@@ -162,14 +162,17 @@ const regen = (it: Itinerary, prefs: Preferences): Itinerary | null => {
   return n.slots.length ? { ...it, prefs, slots: n.slots, title: n.title, source: 'local' } : null
 }
 
-const WISHES: [RegExp, string][] = [
-  [/\bcine\b|peli/, 'una sesión de cine'],
-  [/titere|marioneta/, 'un teatro de títeres'],
-  [/teatro|musical|circo/, 'un teatro'],
-  [/magia|mago/, 'un espectáculo de magia'],
-  [/bolos|bolera/, 'una bolera'],
-  [/escape room|\bescape\b/, 'un escape room'],
-  [/atraccion|parque tematico|montana rusa|warner/, 'un parque de atracciones'],
+const SOL = { lat: 40.4169, lng: -3.7035 }
+const WISHES: [RegExp, string, string][] = [
+  [/\bcine\b|\bcines\b|peli/, 'una sesión de cine', 'cine'],
+  [/titere|marioneta/, 'un teatro de títeres', 'titeres'],
+  [/teatro|musical|circo/, 'un teatro', 'espectaculo'],
+  [/magia|mago/, 'un espectáculo de magia', 'magia'],
+  [/bolos|bolera/, 'una bolera', 'bolos'],
+  [/escape room|\bescape\b/, 'un escape room', 'escape'],
+  [/atraccion|parque tematico|montana rusa|warner/, 'un parque de atracciones', 'atracciones'],
+  [/acuatico|tobogan|piscina de olas/, 'un parque acuático', 'agua'],
+  [/\bzoo\b|acuario|safari|animales/, 'un sitio con animales', 'animales'],
 ]
 
 const FAQ: [RegExp, string, string[]][] = [
@@ -193,6 +196,12 @@ export function localReply(raw: string, it: Itinerary | null, weather: string | 
   if (/^(hola|buenas|hey|que tal|ey)\b/.test(t)) return { text: welcome(it), suggestions: it ? STARTERS_PLAN.slice(0, 3) : STARTERS_HELP, source: 'local' }
   if (/gracias|genial|perfecto|me encanta|guay/.test(t)) return { text: '¡A disfrutar! Si quieres afinar algo más, aquí estoy. 🧡', suggestions: [], source: 'local' }
 
+  // Sin plan: si pide algo concreto (atracciones, cine, zoo...), le digo qué sitios hay
+  const want = WISHES.find(([re]) => re.test(t))
+  if (!it && want) {
+    const names = PLACES.filter((p) => inSeason(p) && (p.opening_hours.sat || p.opening_hours.sun) && p.tags.includes(want[2])).sort((a, b) => distanceKm(SOL, a) - distanceKm(SOL, b)).slice(0, 4).map((p) => p.name)
+    if (names.length) return { text: `¡Buena idea! Tienes ${names.slice(0, -1).join(', ')}${names.length > 1 ? ' y ' : ''}${names.at(-1)}. Crea un plan con «Crear plan» y luego dime «quiero ${want[1]}» y lo meto.`, suggestions: [], source: 'local' }
+  }
   if (!it) return { text: 'Eso no lo sé responder en modo básico. Puedo ayudarte con Premium, guardar o compartir planes y tu cuenta. Y si quieres un plan, dale a «Crear plan» y luego me pides los cambios que quieras.', suggestions: STARTERS_HELP, source: 'local' }
 
   if (/trafico|atasco|retencion|carretera|coche|conducir|aparcar|\b(a|m)-?\d/.test(t))
@@ -216,7 +225,10 @@ export function localReply(raw: string, it: Itinerary | null, weather: string | 
   if (wish) {
     const kids = /\bnin[oa]s?\b|peque|hij|famil|crio|crias|chaval|carrito/.test(t)
     const prefs = { ...it.prefs, mood: `${it.prefs.mood} ${raw}`.trim(), companions: kids ? 'familia' as const : it.prefs.companions }
-    return ok(`¡Hecho! He metido ${wish[1]} en el plan${kids ? ' pensando en los peques' : ''}. Las sesiones y precios de estos sitios están por confirmar: mira la cartelera antes de ir.`, regen(it, prefs), `No encuentro ${wish[1]} que encaje con este plan. Prueba con otro horario o presupuesto.`, ['Vamos con niños', 'Hazlo más barato'])
+    const next = regen(it, prefs)
+    const hit = next?.slots.map((s) => getPlace(s.place_id)).find((p) => p?.tags.includes(wish[2]))
+    const got = !!hit
+    return ok(`¡Hecho! He metido ${wish[1]} en el plan${kids ? ' pensando en los peques' : ''}: ${hit?.name}.${hit && unconfirmed(hit) ? ' Sus sesiones y precio están por confirmar: mira la cartelera antes de ir.' : ''}`, got ? next : null, `No encuentro ${wish[1]} que encaje con este plan. Prueba con otro horario o presupuesto.`, ['Vamos con niños', 'Hazlo más barato'])
   }
   if (/niñ|peque|hij|famil|crio|crias|chaval|carrito/.test(t))
     return ok('¡Plan en familia! He buscado sitios pensados para peques y a un ritmo más cómodo.', regen(it, { ...it.prefs, companions: 'familia', interests: it.prefs.interests }), 'No encuentro un plan familiar con estas condiciones. Prueba a subir un poco el presupuesto.', ['Empieza a llover', 'Más tranquilo'])

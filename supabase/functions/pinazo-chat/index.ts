@@ -96,10 +96,28 @@ function kmBetween(a: { lat: number; lng: number }, b: { lat: number; lng: numbe
   return 12742 * Math.asin(Math.sqrt(h))
 }
 const FOOD = new Set(['restaurante', 'bar', 'mercado', 'cafetería'])
+/** Deseos concretos en lo que escribe la persona → etiqueta de los lugares (como en src/lib/planner.ts). */
+const WISHES: [RegExp, string][] = [
+  [/atracci|parque tem[aá]tico|monta[nñ]a rusa|warner/i, 'atracciones'], [/acu[aá]tico|tobog[aá]n|piscina de olas/i, 'agua'],
+  [/animal|zoo|acuario|safari|delf/i, 'animales'], [/t[ií]teres|marioneta/i, 'titeres'], [/teatro|musical|circo|espect[aá]culo/i, 'espectaculo'],
+  [/\bcine\b|cines\b|peli/i, 'cine'], [/magia|mago/i, 'magia'], [/bolos|bolera/i, 'bolos'], [/escape/i, 'escape'],
+  [/tirolina|aventura|[aá]rboles/i, 'activo'],
+]
+const wishTags = (text: string) => WISHES.filter(([re]) => re.test(text)).map(([, tag]) => tag)
+
+/** Sitios que cumplen un deseo concreto (p. ej. «parque de atracciones»), aunque estén lejos: hasta 60 km. */
+function wishMatches(places: Place[], text: string, from: { lat: number; lng: number }, exclude: Set<string> = new Set()): Place[] {
+  const tags = wishTags(text)
+  if (!tags.length) return []
+  return places
+    .filter((p) => !exclude.has(p.id) && inSeason(p.tags) && (p.opening_hours?.sat || p.opening_hours?.sun) && tags.some((t) => p.tags.includes(t)) && kmBetween(from, p) <= 60)
+    .sort((a, b) => kmBetween(from, a) - kmBetween(from, b))
+    .slice(0, 10)
+}
 
 /** Candidatos: abiertos el día del plan, cerca del plan (o de la salida / Sol), con variedad de comida y a cubierto. */
-function candidates(places: Place[], plan: PlanIn | null): Place[] {
-  if (!plan) return []
+function candidates(places: Place[], plan: PlanIn | null, ask = ''): Place[] {
+  if (!plan) return wishMatches(places, ask, SOL)
   const inPlan = new Set(plan.slots.map((s) => s.place_id))
   const planPlaces = places.filter((p) => inPlan.has(p.id))
   const center = planPlaces.length
@@ -116,6 +134,8 @@ function candidates(places: Place[], plan: PlanIn | null): Place[] {
   for (const { p } of near.filter((x) => FOOD.has(x.p.category)).slice(0, 8)) pick.set(p.id, p)
   for (const { p } of near.filter((x) => x.p.indoor).slice(0, 8)) pick.set(p.id, p)
   for (const { p } of near.filter((x) => x.p.tags.includes('niños')).slice(0, 6)) pick.set(p.id, p)
+  // Lo que pide expresamente (atracciones, cine, zoo...) entra siempre, aunque quede fuera de los más cercanos.
+  for (const p of wishMatches(places, ask, center, inPlan)) pick.set(p.id, p)
   return [...planPlaces, ...pick.values()]
 }
 
@@ -181,7 +201,8 @@ Deno.serve(async (req) => {
     if (error) throw error
     const all = data as Place[]
     const byId = new Map(all.map((p) => [p.id, p]))
-    const list = candidates(all, plan)
+    const lastAsk = messages[messages.length - 1].content
+    const list = candidates(all, plan, lastAsk)
     // Medias de reseñas (0006): Pinazo las usa al recomendar. Sin la tabla, se sigue sin ellas.
     const { data: rated } = await sb.from('place_ratings').select('place_id,n,avg,tag_counts').limit(5000)
     const ratings = new Map(((rated ?? []) as Rating[]).map((r) => [r.place_id, r]))
@@ -197,7 +218,8 @@ ${body.weather ? `\nTiempo previsto (Open-Meteo): ${clip(body.weather, 400)}\n` 
 Lugares disponibles (JSON; horario por día sat/sun, coste en € por persona):
 ${JSON.stringify(list.map((x) => ({ id: x.id, name: x.name, cat: x.category, barrio: x.neighborhood, lat: +x.lat.toFixed(4), lng: +x.lng.toFixed(4), coste: x.avg_cost_eur, min: x.avg_duration_min, horario: x.opening_hours, cubierto: x.indoor, tags: x.tags, resenas: ratingNote(ratings.get(x.id)) })))}
 Algunos lugares traen "resenas" (media de valoraciones de personas de Planazo). Úsalas para recomendar y, si preguntan qué tal es un sitio, cítalas («4,6 de 5 en 38 reseñas; destacan las vistas»). No inventes valoraciones.`
-      : 'La persona no tiene ningún plan abierto ahora mismo (change debe ser none).'
+      : `La persona no tiene ningún plan abierto ahora mismo (change debe ser none).${list.length ? `
+Sitios de Planazo que encajan con lo que pide (JSON; recomiéndale 2 o 3 por su nombre y dile que cree un plan y te pida añadirlos): ${JSON.stringify(list.map((x) => ({ name: x.name, cat: x.category, zona: x.neighborhood, km_desde_sol: Math.round(kmBetween(SOL, x)), tags: x.tags })))}` : ''}`
 
     // El contexto va como mensaje de sistema intermedio, justo después del último mensaje de la persona.
     const client = new Anthropic({ apiKey, maxRetries: 1, timeout: 50_000 })
