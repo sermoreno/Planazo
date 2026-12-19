@@ -72,6 +72,12 @@ VITE_SUPABASE_ANON_KEY=eyJ...
 - **Pinazo usa las notas:** al replanificar conoce la nota y el número de reseñas de cada sitio y prefiere los bien valorados.
 - `review-summary` se despliega con el mismo workflow. A mano: `supabase functions deploy review-summary --no-verify-jwt`.
 
+## Ocio en familia: teatros, cines, boleras y más
+- `scripts/places.ocio.mjs` añade 28 sitios reales: teatros con programación familiar, teatro infantil y títeres del Retiro, magia, cines, boleras, un escape room, Parque Warner, SnowZone, Atlantis Aquarium y Parque Europa. Se regeneran `places.json` y `seed.sql` con `node scripts/gen-seed.mjs`.
+- Los sitios con la etiqueta `por-confirmar` no tienen precio ni sesiones comprobados: la app muestra «Precio por confirmar» y pide mirar la cartelera. Su coste solo reserva presupuesto.
+- El planificador y Pinazo entienden «vamos al cine», «títeres», «magia», «bolos», «escape room» o «atracciones» (también junto a «con niños»), y esperan a la hora de apertura de un sitio (p. ej. títeres a las 12:00).
+- Para tenerlos en Supabase hay que volver a ejecutar `supabase/seed.sql` (es repetible).
+
 ## Tiempo (Open-Meteo)
 - Previsión de 16 días por horas de [Open-Meteo](https://open-meteo.com), gratis y sin clave; se pide desde el navegador con caché de 1 hora (`src/lib/weather.ts`).
 - Al crear un plan se ve el tiempo del sábado y del domingo; si se espera lluvia el día elegido, se activa "Puede llover" (sitios a cubierto), que se puede desactivar.

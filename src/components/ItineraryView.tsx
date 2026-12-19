@@ -8,7 +8,7 @@ import { PlanWeather, StopWeather, type PlanWxSummary } from './Weather'
 import { Badge } from './ui/badge'
 import { Button } from './ui/button'
 import { Card } from './ui/card'
-import { getPlace } from '@/lib/places'
+import { getPlace, unconfirmed } from '@/lib/places'
 import { credit, placePhoto } from '@/lib/photos'
 import { ACCESS_NOTE, escapadaOf } from '@/lib/escapadas'
 import { totalCost, totalMinutes, townOf } from '@/lib/planner'
@@ -231,7 +231,7 @@ const StopCard = forwardRef<HTMLDivElement, { slot: Slot; n: number; active: boo
             <div className="mt-1 flex flex-wrap gap-1.5">
               <RatingBadge placeId={p.id} />
               <Badge className="bg-noche/5 text-noche"><MapPin className="h-3 w-3" aria-hidden />{p.neighborhood}</Badge>
-              <Badge>{euros(slot.est_cost)}{slot.est_cost > 0 && ' aprox.'}</Badge>
+              <Badge>{unconfirmed(p) ? 'Precio por confirmar' : <>{euros(slot.est_cost)}{slot.est_cost > 0 && ' aprox.'}</>}</Badge>
               <Badge className="bg-noche/5 capitalize text-noche">{p.category}</Badge>
               {p.indoor && <Badge className="bg-noche/5 text-noche">A cubierto</Badge>}
               <StopWeather wx={wx} indoor={p.indoor} />
@@ -270,7 +270,7 @@ const StopCard = forwardRef<HTMLDivElement, { slot: Slot; n: number; active: boo
                           className="flex w-full items-center justify-between gap-3 rounded-xl border-2 border-noche/10 px-3 py-2.5 text-left hover:border-noche/40"
                         >
                           <span><span className="block font-bold">{a.name}</span><span className="text-sm text-noche-600">{a.neighborhood} · {a.category} · {durationLabel(a.avg_duration_min)}<RatingText placeId={a.id} /></span></span>
-                          <span className="shrink-0 text-sm font-bold">{euros(a.avg_cost_eur)}</span>
+                          <span className="shrink-0 text-sm font-bold">{unconfirmed(a) ? 'Por confirmar' : euros(a.avg_cost_eur)}</span>
                         </button>
                       </li>
                     ))}
