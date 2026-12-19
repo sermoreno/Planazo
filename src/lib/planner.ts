@@ -31,12 +31,13 @@ const MOOD_RULES: [RegExp, string, string][] = [
   [/\bcine\b|peli|pel[ií]cula/i, 'cine', 'ver una peli'],
   [/bolos|bolera/i, 'bolos', 'jugar a los bolos'],
   [/escape|enigma|acertijo/i, 'escape', 'resolver un escape room'],
+  [/acu[aá]tico|tobog[aá]n|piscina de olas/i, 'agua', 'refrescarte'],
   [/atracci|parque tem[aá]tico|monta[nñ]a rusa|warner/i, 'atracciones', 'subir a las atracciones'],
 ]
 
 /** Sitios de función con butaca: con uno al día suele bastar, salvo que se pidan expresamente. */
 const SHOW = ['espectaculo', 'cine', 'magia']
-const CONCRETE = new Set(['titeres', 'animales', 'espectaculo', 'cine', 'magia', 'bolos', 'escape', 'atracciones'])
+const CONCRETE = new Set(['titeres', 'animales', 'espectaculo', 'cine', 'magia', 'bolos', 'escape', 'atracciones', 'agua'])
 
 const INTEREST_LABEL: Record<Interest, string> = {
   cultura: 'cultura', naturaleza: 'naturaleza', gastronomia: 'buena mesa', nocturno: 'plan nocturno', deporte: 'moverte', mercadillos: 'mercadillos',
@@ -67,7 +68,7 @@ function rng(seed: number) {
 function score(p: Place, prefs: Preferences, mood: { tag: string }[], clock: number, rand: () => number) {
   let s = 0
   for (const i of prefs.interests) if (p.tags.includes(i)) s += 3
-  for (const m of mood) if (p.tags.includes(m.tag)) s += CONCRETE.has(m.tag) ? 4 : 2 // deseos muy concretos (ver animales, ir al cine, magia...)
+  for (const m of mood) if (p.tags.includes(m.tag)) s += CONCRETE.has(m.tag) ? 7 : 2 // deseos muy concretos (ver animales, ir al cine, magia...)
   if (prefs.companions && p.tags.includes(prefs.companions)) s += 1.5
   if (prefs.companions === 'familia') s += p.tags.includes('niños') ? 2.5 : p.tags.includes('familia') ? 0 : -1.5
   else if (p.tags.includes('dia-completo') && !prefs.interests.length) s -= 1.5 // los parques temáticos, solo si encajan
@@ -147,13 +148,14 @@ export function buildDay(prefs: Preferences, day: Day, opts: BuildOpts = {}): Sl
         .filter((c) => isOpen(c.p, day, c.start, c.end) && c.end <= endLimit && c.travel <= maxTravel && c.start - a.at <= 90)
         .map((c) => {
           let s = score(c.p, prefs, mood, c.start, rand) - c.travel / 6 - c.fromOrigin / 10
-          if (!prev && !prefs.constraints.origin) s -= distanceKm(SOL, c.p) / (prefs.companions === 'familia' ? 3 : 1.5) // empezar cerca del centro (en familia se acepta ir más lejos)
+          const wanted = mood.some((m) => CONCRETE.has(m.tag) && c.p.tags.includes(m.tag)) // lo que se ha pedido expresamente merece el desplazamiento
+          if (!prev && !prefs.constraints.origin) s -= distanceKm(SOL, c.p) / (wanted ? 8 : prefs.companions === 'familia' ? 3 : 1.5) // empezar cerca del centro (en familia se acepta ir más lejos)
           const late = c.start >= 19 * 60
           if (a.kind !== 'sunset' && c.p.tags.includes('atardecer')) s -= 2.5 // guardar miradores para el atardecer
           if (!late && a.kind !== 'meal' && (NIGHT.has(c.p.category) || (c.p.category === 'bar' && c.p.tags.includes('nocturno')))) s -= 3
           s -= usedCats.filter((k) => k === c.p.category).length * 2.5 // variedad
           const done = slots.map((x) => getPlace(x.place_id)?.tags ?? [])
-          for (const m of mood) if (CONCRETE.has(m.tag) && c.p.tags.includes(m.tag) && done.some((t) => t.includes(m.tag))) s -= 4 // el deseo ya está cumplido
+          for (const m of mood) if (CONCRETE.has(m.tag) && c.p.tags.includes(m.tag) && done.some((t) => t.includes(m.tag))) s -= 7 // el deseo ya está cumplido
           if (SHOW.some((t) => c.p.tags.includes(t)) && done.some((t) => SHOW.some((x) => t.includes(x)))) s -= 3 // no dos funciones seguidas
           if (a.kind !== 'meal' && isFood(c.p) && c.p.category !== 'mercado') s -= c.p.category === 'cafetería' && a.kind === 'free' ? 1.5 : 4
           if (prefs.companions === 'familia' && (c.p.category === 'bar' || NIGHT.has(c.p.category))) s -= 2.5
