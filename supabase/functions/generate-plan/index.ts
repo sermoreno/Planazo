@@ -71,7 +71,7 @@ function candidates(places: Place[], p: Prefs, ratings: Map<string, Rating> = ne
   const from = p.constraints.origin ?? SOL
   return places
     .filter((x) => kmBetween(from, x) <= 14 && !disliked.has(x.id)) // lo que la persona valoró con 1-2 estrellas no se le vuelve a proponer
-    .filter((x) => days.some((d) => x.opening_hours?.[d]) && x.avg_cost_eur <= budget && !avoid.has(x.neighborhood))
+    .filter((x) => inSeason(x.tags) && days.some((d) => x.opening_hours?.[d]) && x.avg_cost_eur <= budget && !avoid.has(x.neighborhood))
     .filter((x) => !p.constraints.rain || x.indoor || x.category === 'restaurante' || x.category === 'bar')
     .map((x) => ({ x, s: p.interests.filter((i) => x.tags.includes(i)).length * 2 + (p.companions && x.tags.includes(p.companions) ? 1 : 0) + (FOOD.has(x.category) ? 1 : 0) + ratingBoost(ratings.get(x.id)) + (wishes.some((w) => x.tags.includes(w)) ? 4 : 0) }))
     .sort((a, b) => b.s - a.s)
@@ -79,6 +79,12 @@ function candidates(places: Place[], p: Prefs, ratings: Map<string, Rating> = ne
     .map(({ x }) => x)
 }
 const FOOD = new Set(['restaurante', 'bar', 'mercado', 'cafetería'])
+const inSeason = (tags: string[] = []) => { // 'temporada-6-9' = de junio a septiembre
+  const t = tags.find((x) => x.startsWith('temporada-'))?.split('-')
+  if (!t) return true
+  const m = new Date().getMonth() + 1, from = Number(t[1]), to = Number(t[2])
+  return from <= to ? m >= from && m <= to : m >= from || m <= to
+}
 /** Deseos concretos de ocio en "cómo quiere sentirse" → etiqueta de los lugares (igual que en src/lib/planner.ts). */
 const WISHES: [RegExp, string][] = [
   [/t[ií]teres|marioneta/i, 'titeres'], [/teatro|t[ií]teres|musical|espect[aá]culo|circo/i, 'espectaculo'], [/\bcine\b|peli/i, 'cine'], [/magia|mago/i, 'magia'],

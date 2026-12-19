@@ -65,6 +65,42 @@ export const ESCAPADAS: Escapada[] = [
     access: 'Mejor en coche (~1 h por la A-1); el coche se deja a la entrada del pueblo.',
     hub: { label: 'Entrada de Patones de Arriba', lat: 40.865, lng: -3.4915 }, neighborhoods: ['Patones'],
   },
+  // Parques de ocio (scripts/places.ocio.mjs). Ubicación de los recintos aproximada.
+  {
+    id: 'warner', roads: ['A-4'], short: 'Parque Warner', side: 'right', name: 'Parque Warner (San Martín de la Vega)', blurb: 'Montañas rusas, personajes de Warner y, en verano, su parque acuático.',
+    access: 'En coche por la A-4 (salida 22, ~30 min). Hay autobuses interurbanos: consulta líneas y horarios en crtm.es.',
+    hub: { label: 'Parque Warner', lat: 40.2317, lng: -3.5943 }, neighborhoods: ['San Martín de la Vega'],
+  },
+  {
+    id: 'xanadu', roads: ['A-5'], short: 'Xanadú', side: 'left', name: 'Xanadú (Arroyomolinos)', blurb: 'Nieve todo el año en SnowZone y el acuario Atlantis, bajo el mismo techo.',
+    access: 'En coche por la A-5 (~30 min). También hay autobuses interurbanos: consulta en crtm.es.',
+    hub: { label: 'Madrid Xanadú', lat: 40.2992, lng: -3.9275 }, neighborhoods: ['Arroyomolinos'],
+  },
+  {
+    id: 'torrejon', roads: ['A-2'], train: 'Cercanías C-2 o C-7', short: 'Parque Europa', side: 'bottom', name: 'Parque Europa (Torrejón de Ardoz)', blurb: 'Réplicas de monumentos europeos, lago y zonas infantiles.',
+    access: 'Cercanías C-2 o C-7 hasta Torrejón de Ardoz y autobús urbano, o en coche por la A-2 (~25 min).',
+    hub: { label: 'Parque Europa', lat: 40.4469, lng: -3.4528 }, neighborhoods: ['Torrejón de Ardoz'],
+  },
+  {
+    id: 'safari', roads: ['A-5', 'M-507'], short: 'Safari', side: 'left', name: 'Safari Madrid (Aldea del Fresno)', blurb: 'Leones, jirafas y elefantes desde tu coche.',
+    access: 'Mejor en coche (~50 min por la A-5 y la M-507).',
+    hub: { label: 'Centro de Aldea del Fresno', lat: 40.3239, lng: -4.2031 }, neighborhoods: ['Aldea del Fresno'],
+  },
+  {
+    id: 'aquopolis', roads: ['A-6', 'M-503'], short: 'Aquópolis', side: 'left', name: 'Aquópolis (Villanueva de la Cañada)', blurb: 'Toboganes y piscina de olas, solo en verano.',
+    access: 'En coche (~35 min por la M-503). También hay autobuses interurbanos: consulta en crtm.es.',
+    hub: { label: 'Centro de Villanueva de la Cañada', lat: 40.4467, lng: -4.005 }, neighborhoods: ['Villanueva de la Cañada'],
+  },
+  {
+    id: 'bosque', roads: ['A-5', 'M-501'], short: 'Bosque Encantado', side: 'left', name: 'El Bosque Encantado (San Martín de Valdeiglesias)', blurb: 'Figuras vegetales gigantes y dinosaurios a tamaño real.',
+    access: 'Mejor en coche (~1 h por la M-501).',
+    hub: { label: 'Centro de San Martín de Valdeiglesias', lat: 40.3625, lng: -4.4081 }, neighborhoods: ['San Martín de Valdeiglesias'],
+  },
+  {
+    id: 'navacerrada', roads: ['A-6', 'M-601'], short: 'Navacerrada', side: 'top', name: 'Navacerrada', blurb: 'Circuitos de aventura entre pinos en el valle de la Barranca.',
+    access: 'En coche por la A-6 y la M-601 (~50 min). También hay autobús interurbano desde Moncloa: consulta en crtm.es.',
+    hub: { label: 'Centro de Navacerrada', lat: 40.73, lng: -4.0153 }, neighborhoods: ['Navacerrada'],
+  },
 ]
 
 export const ACCESS_NOTE = 'Confirma horarios en crtm.es o renfe.com.'

@@ -3,7 +3,7 @@
  * ordena por proximidad y respeta presupuesto y horario de apertura.
  * La Edge Function `generate-plan` usa el mismo contrato de salida (slots).
  */
-import { PLACES, getPlace, unconfirmed } from './places'
+import { PLACES, getPlace, inSeason, unconfirmed } from './places'
 import { ratingBonus } from './reviews'
 import type { Day, Interest, Itinerary, Place, Preferences, Slot } from './types'
 import { distanceKm, toMin, toTime, uid, walkMinutes } from './utils'
@@ -134,7 +134,7 @@ export function buildDay(prefs: Preferences, day: Day, opts: BuildOpts = {}): Sl
     const remaining = budget - spent
     const isFood = (p: Place) => FOOD.has(p.category)
     const pick = (strict: boolean, maxTravel: number) =>
-      PLACES.filter((p) => !used.has(p.id) && (!strict || !avoid.has(p.neighborhood)) && (!prefs.constraints.rain || p.indoor))
+      PLACES.filter((p) => inSeason(p) && !used.has(p.id) && (!strict || !avoid.has(p.neighborhood)) && (!prefs.constraints.rain || p.indoor))
         .filter((p) => (a.kind === 'meal' ? isFood(p) && p.avg_cost_eur > 0 && p.category !== 'cafetería' : true))
         .filter((p) => costFor(p, prefs) <= Math.max(remaining, 0))
         .map((p) => {

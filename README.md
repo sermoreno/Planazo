@@ -77,6 +77,7 @@ VITE_SUPABASE_ANON_KEY=eyJ...
 - Los sitios con la etiqueta `por-confirmar` no tienen precio ni sesiones comprobados: la app muestra «Precio por confirmar» y pide mirar la cartelera. Su coste solo reserva presupuesto.
 - El planificador y Pinazo entienden «vamos al cine», «títeres», «magia», «bolos», «escape room» o «atracciones» (también junto a «con niños»), y esperan a la hora de apertura de un sitio (p. ej. títeres a las 12:00).
 - Para tenerlos en Supabase hay que volver a ejecutar `supabase/seed.sql` (es repetible).
+- Parques de la Comunidad (Warner, Warner Beach, Aquópolis, Safari Madrid, El Bosque Encantado, Aventura Amazonia, De Pino a Pino, Xanadú y Parque Europa) salen en Explorar como escapadas. La etiqueta `temporada-M-N` (meses) los oculta fuera de temporada: los acuáticos solo de junio a septiembre; Warner y el Parque de Atracciones de marzo a diciembre.
 
 ## Tiempo (Open-Meteo)
 - Previsión de 16 días por horas de [Open-Meteo](https://open-meteo.com), gratis y sin clave; se pide desde el navegador con caché de 1 hora (`src/lib/weather.ts`).
