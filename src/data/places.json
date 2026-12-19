@@ -1328,10 +1328,11 @@
    "amigos",
    "activo",
    "atracciones",
-   "dia-completo"
+   "dia-completo",
+   "temporada-3-12"
   ],
   "external_url": "https://www.parquedeatracciones.es",
-  "description": "Montañas rusas, zona infantil Nickelodeon y espectáculos; con restaurantes dentro.",
+  "description": "Montañas rusas, zona infantil Nickelodeon y espectáculos; con restaurantes dentro. Cierra entre mediados de enero y finales de febrero.",
   "is_verified": false
  },
  {
@@ -1379,16 +1380,7 @@
   "price_level": 1,
   "avg_cost_eur": 7,
   "avg_duration_min": 50,
-  "opening_hours": {
-   "sat": [
-    "12:00",
-    "19:00"
-   ],
-   "sun": [
-    "12:00",
-    "19:00"
-   ]
-  },
+  "opening_hours": {},
   "indoor": false,
   "tags": [
    "familia",
@@ -1398,7 +1390,7 @@
    "naturaleza"
   ],
   "external_url": "https://www.openstreetmap.org/search?query=Telef%C3%A9rico%20de%20Madrid%2C%20Madrid",
-  "description": "Cabinas sobre el Parque del Oeste hasta la Casa de Campo, con vistas del Palacio Real.",
+  "description": "Cabinas sobre el Parque del Oeste hasta la Casa de Campo. Cerrado por reforma: la reapertura está prevista para 2027.",
   "is_verified": false
  },
  {
@@ -4524,16 +4516,18 @@
   },
   "indoor": false,
   "tags": [
+   "escapada",
    "atracciones",
    "familia",
    "niños",
    "amigos",
    "activo",
    "dia-completo",
+   "temporada-3-12",
    "por-confirmar"
   ],
-  "external_url": "https://www.openstreetmap.org/search?query=Parque%20Warner%20Madrid%2C%20Madrid",
-  "description": "Parque temático de Warner Bros. con montañas rusas, zona infantil y espectáculos; abre por temporadas, mira el calendario.",
+  "external_url": "https://www.parquewarner.com",
+  "description": "Parque temático de Warner Bros. con montañas rusas, zona infantil y espectáculos; cierra entre mediados de enero y finales de febrero, mira el calendario.",
   "is_verified": false
  },
  {
@@ -4559,6 +4553,7 @@
   },
   "indoor": true,
   "tags": [
+   "escapada",
    "familia",
    "niños",
    "amigos",
@@ -4594,6 +4589,7 @@
   },
   "indoor": true,
   "tags": [
+   "escapada",
    "animales",
    "familia",
    "niños",
@@ -4601,7 +4597,7 @@
    "lluvia",
    "por-confirmar"
   ],
-  "external_url": "https://www.openstreetmap.org/search?query=Atlantis%20Aquarium%20Madrid%2C%20Madrid",
+  "external_url": "https://www.atlantisaquarium-madrid.es",
   "description": "Acuario dentro de Xanadú. Abre a diario de 12:00 a 20:00 (puede cambiar en festivos).",
   "is_verified": false
  },
@@ -4628,6 +4624,7 @@
   },
   "indoor": false,
   "tags": [
+   "escapada",
    "naturaleza",
    "familia",
    "niños",
@@ -4635,8 +4632,223 @@
    "fotogenico",
    "por-confirmar"
   ],
-  "external_url": "https://www.openstreetmap.org/search?query=Parque%20Europa%20Torrej%C3%B3n%20de%20Ardoz%2C%20Madrid",
+  "external_url": "http://www.parqueeuropa.es",
   "description": "Gran parque con réplicas de monumentos europeos, lago y zonas infantiles.",
+  "is_verified": false
+ },
+ {
+  "id": "9cf54ca0-01cc-5625-a7db-47eb49cb863a",
+  "name": "Parque Warner Beach",
+  "category": "parque acuático",
+  "neighborhood": "San Martín de la Vega",
+  "address": "Junto a Parque Warner, San Martín de la Vega",
+  "lat": 40.229,
+  "lng": -3.596,
+  "price_level": 3,
+  "avg_cost_eur": 30,
+  "avg_duration_min": 300,
+  "opening_hours": {
+   "sat": [
+    "11:00",
+    "19:00"
+   ],
+   "sun": [
+    "11:00",
+    "19:00"
+   ]
+  },
+  "indoor": false,
+  "tags": [
+   "escapada",
+   "agua",
+   "atracciones",
+   "familia",
+   "niños",
+   "amigos",
+   "activo",
+   "dia-completo",
+   "temporada-6-9",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.parquewarner.com",
+  "description": "Parque acuático junto a Parque Warner; abre en verano, de junio a septiembre (ubicación aprox.).",
+  "is_verified": false
+ },
+ {
+  "id": "16456b7e-3542-5606-a242-d79eed3aa659",
+  "name": "Aquópolis Villanueva de la Cañada",
+  "category": "parque acuático",
+  "neighborhood": "Villanueva de la Cañada",
+  "address": "Villanueva de la Cañada",
+  "lat": 40.442,
+  "lng": -4.007,
+  "price_level": 3,
+  "avg_cost_eur": 25,
+  "avg_duration_min": 300,
+  "opening_hours": {
+   "sat": [
+    "11:00",
+    "19:00"
+   ],
+   "sun": [
+    "11:00",
+    "19:00"
+   ]
+  },
+  "indoor": false,
+  "tags": [
+   "escapada",
+   "agua",
+   "atracciones",
+   "familia",
+   "niños",
+   "amigos",
+   "activo",
+   "dia-completo",
+   "temporada-6-9",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Aqu%C3%B3polis%20Villanueva%20de%20la%20Ca%C3%B1ada%2C%20Madrid",
+  "description": "Toboganes, piscina de olas y zona infantil; abre de mediados de junio a principios de septiembre (ubicación aprox.).",
+  "is_verified": false
+ },
+ {
+  "id": "25fd317c-382d-54e3-a790-a0a94852ff15",
+  "name": "Safari Madrid",
+  "category": "zoo",
+  "neighborhood": "Aldea del Fresno",
+  "address": "Carretera Navalcarnero-Cadalso de los Vidrios, km 22, Aldea del Fresno",
+  "lat": 40.3205,
+  "lng": -4.2155,
+  "price_level": 2,
+  "avg_cost_eur": 23,
+  "avg_duration_min": 270,
+  "opening_hours": {
+   "sat": [
+    "10:30",
+    "18:00"
+   ],
+   "sun": [
+    "10:30",
+    "18:00"
+   ]
+  },
+  "indoor": false,
+  "tags": [
+   "escapada",
+   "animales",
+   "familia",
+   "niños",
+   "naturaleza",
+   "dia-completo"
+  ],
+  "external_url": "https://www.safarimadrid.com",
+  "description": "Safari en tu propio coche entre leones, jirafas y elefantes, más exhibición de rapaces y reptilario. Abre todos los días de 10:30 a 18:00; entrada desde 23 € (niños de 3 a 10, 18 €) (ubicación aprox.).",
+  "is_verified": false
+ },
+ {
+  "id": "c0fe882a-e805-5e70-ad8b-4c9725c02560",
+  "name": "El Bosque Encantado y Dinolandia",
+  "category": "parque temático",
+  "neighborhood": "San Martín de Valdeiglesias",
+  "address": "San Martín de Valdeiglesias",
+  "lat": 40.353,
+  "lng": -4.382,
+  "price_level": 2,
+  "avg_cost_eur": 18,
+  "avg_duration_min": 180,
+  "opening_hours": {
+   "sat": [
+    "10:30",
+    "19:00"
+   ],
+   "sun": [
+    "10:30",
+    "19:00"
+   ]
+  },
+  "indoor": false,
+  "tags": [
+   "escapada",
+   "naturaleza",
+   "familia",
+   "niños",
+   "fotogenico",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=El%20Bosque%20Encantado%20San%20Mart%C3%ADn%20de%20Valdeiglesias%2C%20Madrid",
+  "description": "Jardín botánico con cientos de figuras vegetales y, dentro, Dinolandia: dinosaurios robóticos a tamaño real. Espectáculo de luz los fines de semana al anochecer (ubicación aprox.).",
+  "is_verified": false
+ },
+ {
+  "id": "778ffb06-2c41-510b-a541-6bc7e913e884",
+  "name": "Aventura Amazonia Cercedilla",
+  "category": "parque de aventura",
+  "neighborhood": "Cercedilla",
+  "address": "Carretera de las Dehesas (M-966), km 3,9, Cercedilla",
+  "lat": 40.758,
+  "lng": -4.057,
+  "price_level": 2,
+  "avg_cost_eur": 21,
+  "avg_duration_min": 180,
+  "opening_hours": {
+   "sat": [
+    "10:30",
+    "18:00"
+   ],
+   "sun": [
+    "10:30",
+    "18:00"
+   ]
+  },
+  "indoor": false,
+  "tags": [
+   "escapada",
+   "naturaleza",
+   "activo",
+   "deporte",
+   "familia",
+   "niños",
+   "amigos"
+  ],
+  "external_url": "https://www.aventura-amazonia.com",
+  "description": "Circuitos y tirolinas entre los pinos. En invierno, fines de semana y festivos de 10:30 a 18:00; adultos 23 €, junior 21 €, niños (desde 6 años) 18 € (ubicación aprox.).",
+  "is_verified": false
+ },
+ {
+  "id": "89679662-96b6-56b0-ae7c-05f101949fe8",
+  "name": "De Pino a Pino",
+  "category": "parque de aventura",
+  "neighborhood": "Navacerrada",
+  "address": "Valle de la Barranca, s/n, Navacerrada",
+  "lat": 40.748,
+  "lng": -4.013,
+  "price_level": 2,
+  "avg_cost_eur": 22,
+  "avg_duration_min": 180,
+  "opening_hours": {
+   "sat": [
+    "10:30",
+    "18:00"
+   ],
+   "sun": [
+    "10:30",
+    "18:00"
+   ]
+  },
+  "indoor": false,
+  "tags": [
+   "escapada",
+   "naturaleza",
+   "activo",
+   "deporte",
+   "familia",
+   "niños",
+   "amigos",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=De%20Pino%20a%20Pino%20Navacerrada%2C%20Madrid",
+  "description": "Parque de aventura en los árboles en el valle de la Barranca, con circuitos desde 5 años. Reserva antes (ubicación aprox.).",
   "is_verified": false
  }
 ]

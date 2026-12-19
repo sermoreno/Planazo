@@ -17,6 +17,12 @@ const cors = {
 }
 
 type Day = 'sat' | 'sun'
+const inSeason = (tags: string[] = []) => { // 'temporada-6-9' = de junio a septiembre
+  const t = tags.find((x) => x.startsWith('temporada-'))?.split('-')
+  if (!t) return true
+  const m = new Date().getMonth() + 1, from = Number(t[1]), to = Number(t[2])
+  return from <= to ? m >= from && m <= to : m >= from || m <= to
+}
 const COMPANIONS = ['solo', 'pareja', 'amigos', 'familia'] as const
 const PACES = ['tranquilo', 'equilibrado', 'intenso'] as const
 
@@ -101,7 +107,7 @@ function candidates(places: Place[], plan: PlanIn | null): Place[] {
     : plan.prefs.constraints.origin ?? SOL
   const days: Day[] = plan.prefs.day === 'both' ? ['sat', 'sun'] : [plan.prefs.day]
   const near = places
-    .filter((p) => !inPlan.has(p.id) && days.some((d) => p.opening_hours?.[d]) && kmBetween(center, p) <= 14)
+    .filter((p) => !inPlan.has(p.id) && inSeason(p.tags) && days.some((d) => p.opening_hours?.[d]) && kmBetween(center, p) <= 14)
     .map((p) => ({ p, d: kmBetween(center, p) }))
     .sort((a, b) => a.d - b.d)
   // Variedad: los más cercanos, más los mejores para comer, a cubierto y para niños aunque estén algo más lejos.
