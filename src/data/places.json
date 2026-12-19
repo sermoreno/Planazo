@@ -1327,6 +1327,7 @@
    "niños",
    "amigos",
    "activo",
+   "atracciones",
    "dia-completo"
   ],
   "external_url": "https://www.parquedeatracciones.es",
@@ -3669,6 +3670,973 @@
   ],
   "external_url": "https://www.openstreetmap.org/search?query=Patones%20de%20Arriba%2C%20Comunidad%20de%20Madrid",
   "description": "Casas de piedra convertidas en restaurantes; conviene reservar el fin de semana.",
+  "is_verified": false
+ },
+ {
+  "id": "2d29a921-5a61-5f7b-a3cc-b66b02d27897",
+  "name": "Teatro Real",
+  "category": "teatro",
+  "neighborhood": "Palacio",
+  "address": "Plaza de Isabel II, s/n",
+  "lat": 40.4182,
+  "lng": -3.7104,
+  "price_level": 3,
+  "avg_cost_eur": 25,
+  "avg_duration_min": 120,
+  "opening_hours": {
+   "sat": [
+    "11:00",
+    "22:00"
+   ],
+   "sun": [
+    "11:00",
+    "22:00"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "cultura",
+   "espectaculo",
+   "familia",
+   "niños",
+   "pareja",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.teatroreal.es",
+  "description": "Teatro de la ópera frente al Palacio Real; «El Real Junior» programa ópera y conciertos para niños y familias.",
+  "is_verified": false
+ },
+ {
+  "id": "a0091b14-1d2f-5ffd-a44a-eaf50d8c6435",
+  "name": "Teatro de la Zarzuela",
+  "category": "teatro",
+  "neighborhood": "Cortes",
+  "address": "Calle de Jovellanos, 4",
+  "lat": 40.4172,
+  "lng": -3.6968,
+  "price_level": 2,
+  "avg_cost_eur": 20,
+  "avg_duration_min": 120,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "22:00"
+   ],
+   "sun": [
+    "12:00",
+    "22:00"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "cultura",
+   "espectaculo",
+   "familia",
+   "pareja",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://teatrodelazarzuela.inaem.gob.es",
+  "description": "El templo del género lírico español, con funciones familiares en algunas temporadas.",
+  "is_verified": false
+ },
+ {
+  "id": "27c4fd69-e50f-5904-ab48-a2b4722f0dc3",
+  "name": "Teatro Circo Price",
+  "category": "teatro",
+  "neighborhood": "Embajadores",
+  "address": "Ronda de Atocha, 35",
+  "lat": 40.4058,
+  "lng": -3.6986,
+  "price_level": 2,
+  "avg_cost_eur": 18,
+  "avg_duration_min": 100,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "21:00"
+   ],
+   "sun": [
+    "12:00",
+    "21:00"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "cultura",
+   "espectaculo",
+   "familia",
+   "niños",
+   "amigos",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.teatrocircoprice.es",
+  "description": "La pista de circo de Madrid: espectáculos de circo contemporáneo y el clásico Circo Price en Navidad.",
+  "is_verified": false
+ },
+ {
+  "id": "94254dd0-9167-59f2-a7d7-a666be93aa3b",
+  "name": "Teatros del Canal",
+  "category": "teatro",
+  "neighborhood": "Chamberí",
+  "address": "Calle de Cea Bermúdez, 1",
+  "lat": 40.4384,
+  "lng": -3.7051,
+  "price_level": 2,
+  "avg_cost_eur": 18,
+  "avg_duration_min": 100,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "22:00"
+   ],
+   "sun": [
+    "12:00",
+    "22:00"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "cultura",
+   "espectaculo",
+   "familia",
+   "niños",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.teatroscanal.com",
+  "description": "Teatro, danza y espectáculos familiares de la Comunidad de Madrid junto a Canal.",
+  "is_verified": false
+ },
+ {
+  "id": "2668a2a5-f057-590b-a2b8-269c2d66d1dd",
+  "name": "Teatro Lope de Vega",
+  "category": "teatro",
+  "neighborhood": "Centro",
+  "address": "Gran Vía, 57",
+  "lat": 40.4219,
+  "lng": -3.7088,
+  "price_level": 3,
+  "avg_cost_eur": 45,
+  "avg_duration_min": 150,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "22:30"
+   ],
+   "sun": [
+    "12:00",
+    "22:30"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "cultura",
+   "espectaculo",
+   "familia",
+   "niños",
+   "pareja",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Teatro%20Lope%20de%20Vega%2C%20Madrid",
+  "description": "Gran teatro de musicales en plena Gran Vía; mira la cartelera, muchos títulos son para toda la familia.",
+  "is_verified": false
+ },
+ {
+  "id": "abfda696-49c0-5bcd-a946-909db4e7073e",
+  "name": "Teatro Coliseum",
+  "category": "teatro",
+  "neighborhood": "Centro",
+  "address": "Gran Vía, 78",
+  "lat": 40.4233,
+  "lng": -3.7104,
+  "price_level": 3,
+  "avg_cost_eur": 45,
+  "avg_duration_min": 150,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "22:30"
+   ],
+   "sun": [
+    "12:00",
+    "22:30"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "cultura",
+   "espectaculo",
+   "familia",
+   "pareja",
+   "amigos",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Teatro%20Coliseum%2C%20Madrid",
+  "description": "Uno de los grandes teatros de musicales de la Gran Vía, en el edificio Coliseum.",
+  "is_verified": false
+ },
+ {
+  "id": "4cb0c584-2ea3-57f4-ada0-cfc445da2aed",
+  "name": "Teatro Infanta Isabel",
+  "category": "teatro",
+  "neighborhood": "Chueca",
+  "address": "Calle del Barquillo, 24",
+  "lat": 40.4223,
+  "lng": -3.6955,
+  "price_level": 2,
+  "avg_cost_eur": 20,
+  "avg_duration_min": 90,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "22:00"
+   ],
+   "sun": [
+    "12:00",
+    "22:00"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "cultura",
+   "espectaculo",
+   "familia",
+   "niños",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Teatro%20Infanta%20Isabel%2C%20Madrid",
+  "description": "Teatro centenario junto a Chueca; mira su cartelera, alterna comedia con funciones para público familiar.",
+  "is_verified": false
+ },
+ {
+  "id": "fe4113cd-735c-5359-a3e5-dbc91c344c7e",
+  "name": "Teatro Alfil",
+  "category": "teatro",
+  "neighborhood": "Malasaña",
+  "address": "Calle del Pez, 10",
+  "lat": 40.4232,
+  "lng": -3.7044,
+  "price_level": 2,
+  "avg_cost_eur": 18,
+  "avg_duration_min": 90,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "22:30"
+   ],
+   "sun": [
+    "12:00",
+    "22:30"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "cultura",
+   "espectaculo",
+   "magia",
+   "familia",
+   "amigos",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Teatro%20Alfil%2C%20Madrid",
+  "description": "Sala de comedia, humor y magia en Malasaña; mira qué funciones son para todos los públicos.",
+  "is_verified": false
+ },
+ {
+  "id": "f4beb1a4-4c5d-5f74-a368-801d93eef81c",
+  "name": "Teatro Sanpol",
+  "category": "teatro infantil",
+  "neighborhood": "Moncloa",
+  "address": "Calle de San Pol de Mar, 1",
+  "lat": 40.4238,
+  "lng": -3.7236,
+  "price_level": 2,
+  "avg_cost_eur": 14,
+  "avg_duration_min": 75,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "19:00"
+   ],
+   "sun": [
+    "12:00",
+    "19:00"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "niños",
+   "familia",
+   "espectaculo",
+   "cultura",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Teatro%20Sanpol%2C%20Madrid",
+  "description": "El teatro de los cuentos: musicales infantiles de la compañía La Bicicleta casi todo el año (coordenadas aprox.).",
+  "is_verified": false
+ },
+ {
+  "id": "d71bfcc6-e660-574b-aadf-30b54be9c6ca",
+  "name": "Teatro de Títeres de El Retiro",
+  "category": "teatro infantil",
+  "neighborhood": "Retiro",
+  "address": "Parque del Retiro, junto a La Chopera",
+  "lat": 40.41,
+  "lng": -3.6846,
+  "price_level": 0,
+  "avg_cost_eur": 0,
+  "avg_duration_min": 60,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "13:30"
+   ],
+   "sun": [
+    "12:00",
+    "13:30"
+   ]
+  },
+  "indoor": false,
+  "tags": [
+   "niños",
+   "familia",
+   "espectaculo",
+   "titeres",
+   "cultura",
+   "naturaleza"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Teatro%20de%20T%C3%ADteres%20de%20El%20Retiro%2C%20Madrid",
+  "description": "Títeres gratis sábados y domingos a las 12:30. La entrada gratuita se descarga el viernes desde las 10:00 (coordenadas aprox.).",
+  "is_verified": false
+ },
+ {
+  "id": "bc68eab3-07f8-53f4-a566-90f30aff1ac2",
+  "name": "Teatro Arlequín Gran Vía",
+  "category": "teatro infantil",
+  "neighborhood": "Centro",
+  "address": "Calle de San Bernardo, 5",
+  "lat": 40.4213,
+  "lng": -3.7076,
+  "price_level": 2,
+  "avg_cost_eur": 15,
+  "avg_duration_min": 75,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "21:00"
+   ],
+   "sun": [
+    "12:00",
+    "21:00"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "niños",
+   "familia",
+   "espectaculo",
+   "magia",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Teatro%20Arlequ%C3%ADn%20Gran%20V%C3%ADa%2C%20Madrid",
+  "description": "Sala junto a Gran Vía con musicales infantiles, magia y comedia (coordenadas aprox.).",
+  "is_verified": false
+ },
+ {
+  "id": "ef1bdd3f-e7d9-55d5-aa0c-c52b3ece5841",
+  "name": "La Escalera de Jacob",
+  "category": "magia",
+  "neighborhood": "Lavapiés",
+  "address": "Calle de Lavapiés, 9",
+  "lat": 40.4113,
+  "lng": -3.7028,
+  "price_level": 1,
+  "avg_cost_eur": 12,
+  "avg_duration_min": 75,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "22:00"
+   ],
+   "sun": [
+    "12:00",
+    "22:00"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "magia",
+   "espectaculo",
+   "niños",
+   "familia",
+   "alternativo",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=La%20Escalera%20de%20Jacob%2C%20Madrid",
+  "description": "Sala pequeña de Lavapiés con magia de cerca y teatro para bebés y niños los fines de semana (coordenadas aprox.).",
+  "is_verified": false
+ },
+ {
+  "id": "cffd2f11-075b-59b3-ade5-bfee3c99a6e7",
+  "name": "Teatro Luchana",
+  "category": "magia",
+  "neighborhood": "Chamberí",
+  "address": "Calle de Luchana, 38",
+  "lat": 40.4309,
+  "lng": -3.6997,
+  "price_level": 1,
+  "avg_cost_eur": 14,
+  "avg_duration_min": 70,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "21:00"
+   ],
+   "sun": [
+    "12:00",
+    "21:00"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "magia",
+   "espectaculo",
+   "niños",
+   "familia",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Teatro%20Luchana%2C%20Madrid",
+  "description": "Teatro con espectáculos de magia para niños y familias los fines de semana (coordenadas aprox.).",
+  "is_verified": false
+ },
+ {
+  "id": "068cb92e-e725-5ced-aa24-21c38a8cdbba",
+  "name": "Casita Museo de Ratón Pérez",
+  "category": "ocio infantil",
+  "neighborhood": "Sol",
+  "address": "Calle del Arenal, 8",
+  "lat": 40.4171,
+  "lng": -3.7058,
+  "price_level": 1,
+  "avg_cost_eur": 5,
+  "avg_duration_min": 30,
+  "opening_hours": {
+   "sat": [
+    "11:00",
+    "19:00"
+   ],
+   "sun": [
+    "11:00",
+    "19:00"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "niños",
+   "familia",
+   "cultura",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Casita%20Museo%20de%20Rat%C3%B3n%20P%C3%A9rez%2C%20Madrid",
+  "description": "El pequeño museo de la casa del Ratoncito Pérez, junto a Sol (coordenadas aprox.).",
+  "is_verified": false
+ },
+ {
+  "id": "3b91b55d-e233-5387-a007-10bf70d1172e",
+  "name": "Hermético Escape Rooms",
+  "category": "escape room",
+  "neighborhood": "Chamberí",
+  "address": "Calle de Santa Engracia, 15",
+  "lat": 40.43,
+  "lng": -3.6988,
+  "price_level": 2,
+  "avg_cost_eur": 25,
+  "avg_duration_min": 75,
+  "opening_hours": {
+   "sat": [
+    "11:00",
+    "22:00"
+   ],
+   "sun": [
+    "11:00",
+    "22:00"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "escape",
+   "familia",
+   "amigos",
+   "activo",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://hermetico.es",
+  "description": "Salas de escape con opción «plan en familia»; desde 25 € por jugador según el grupo. Reserva antes (coordenadas aprox.).",
+  "is_verified": false
+ },
+ {
+  "id": "98b281f2-c339-573e-a009-d6830e86f79b",
+  "name": "Cine Doré",
+  "category": "cine",
+  "neighborhood": "Lavapiés",
+  "address": "Calle de Santa Isabel, 3",
+  "lat": 40.4117,
+  "lng": -3.699,
+  "price_level": 1,
+  "avg_cost_eur": 4,
+  "avg_duration_min": 120,
+  "opening_hours": {
+   "sat": [
+    "16:00",
+    "23:00"
+   ],
+   "sun": [
+    "16:00",
+    "23:00"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "cine",
+   "cultura",
+   "familia",
+   "pareja",
+   "solo",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Cine%20Dor%C3%A9%2C%20Madrid",
+  "description": "La sala de la Filmoteca Española, en un edificio modernista; ciclos de clásicos a precio muy bajo.",
+  "is_verified": false
+ },
+ {
+  "id": "a4bf3c2b-0a2c-59df-ad49-64b8c2bba0f9",
+  "name": "Cines Callao",
+  "category": "cine",
+  "neighborhood": "Centro",
+  "address": "Plaza del Callao, 3",
+  "lat": 40.42,
+  "lng": -3.7061,
+  "price_level": 2,
+  "avg_cost_eur": 10,
+  "avg_duration_min": 120,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "23:30"
+   ],
+   "sun": [
+    "12:00",
+    "23:30"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "cine",
+   "familia",
+   "niños",
+   "amigos",
+   "pareja",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Cines%20Callao%2C%20Madrid",
+  "description": "Cine histórico de la plaza de Callao, con estrenos y pantallas gigantes en la fachada.",
+  "is_verified": false
+ },
+ {
+  "id": "63c56d0b-d223-528a-a16b-d193ff4213ff",
+  "name": "Cine Capitol",
+  "category": "cine",
+  "neighborhood": "Centro",
+  "address": "Gran Vía, 41",
+  "lat": 40.4205,
+  "lng": -3.7066,
+  "price_level": 2,
+  "avg_cost_eur": 10,
+  "avg_duration_min": 120,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "23:30"
+   ],
+   "sun": [
+    "12:00",
+    "23:30"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "cine",
+   "familia",
+   "niños",
+   "amigos",
+   "pareja",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Cine%20Capitol%2C%20Madrid",
+  "description": "Gran sala de estrenos en el edificio Carrión, el del cartel de Schweppes.",
+  "is_verified": false
+ },
+ {
+  "id": "29cc5f83-eedd-5f2a-a021-7275949655b9",
+  "name": "Cines Ideal",
+  "category": "cine",
+  "neighborhood": "Sol",
+  "address": "Calle del Doctor Cortezo, 6",
+  "lat": 40.4137,
+  "lng": -3.7039,
+  "price_level": 2,
+  "avg_cost_eur": 9,
+  "avg_duration_min": 120,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "23:30"
+   ],
+   "sun": [
+    "12:00",
+    "23:30"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "cine",
+   "cultura",
+   "amigos",
+   "pareja",
+   "solo",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Cines%20Ideal%2C%20Madrid",
+  "description": "Multicine junto a Tirso de Molina con películas en versión original.",
+  "is_verified": false
+ },
+ {
+  "id": "7247b62e-9337-5388-add6-f24f26e506ed",
+  "name": "Cineteca Madrid",
+  "category": "cine",
+  "neighborhood": "Arganzuela",
+  "address": "Plaza de Legazpi, 8 (Matadero Madrid)",
+  "lat": 40.3915,
+  "lng": -3.697,
+  "price_level": 1,
+  "avg_cost_eur": 4,
+  "avg_duration_min": 110,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "23:00"
+   ],
+   "sun": [
+    "12:00",
+    "23:00"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "cine",
+   "cultura",
+   "familia",
+   "niños",
+   "alternativo",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Cineteca%20Madrid%2C%20Madrid",
+  "description": "Cine de autor y documental en Matadero; revisa su programación para público familiar (coordenadas aprox.).",
+  "is_verified": false
+ },
+ {
+  "id": "661ef559-1529-5b2c-a910-fe88cf63338c",
+  "name": "Kinépolis Ciudad de la Imagen",
+  "category": "cine",
+  "neighborhood": "Pozuelo de Alarcón",
+  "address": "Ciudad de la Imagen, Pozuelo de Alarcón",
+  "lat": 40.3946,
+  "lng": -3.795,
+  "price_level": 2,
+  "avg_cost_eur": 10,
+  "avg_duration_min": 130,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "23:59"
+   ],
+   "sun": [
+    "12:00",
+    "23:59"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "cine",
+   "familia",
+   "niños",
+   "amigos",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Kin%C3%A9polis%20Ciudad%20de%20la%20Imagen%2C%20Madrid",
+  "description": "Uno de los mayores complejos de cine de Europa, con decenas de salas, en Pozuelo de Alarcón.",
+  "is_verified": false
+ },
+ {
+  "id": "eefcef34-cdd9-56fe-ac52-368e8410c82d",
+  "name": "Bowling Chamartín",
+  "category": "bolera",
+  "neighborhood": "Chamartín",
+  "address": "Estación de Chamartín, s/n",
+  "lat": 40.4722,
+  "lng": -3.6822,
+  "price_level": 1,
+  "avg_cost_eur": 8,
+  "avg_duration_min": 75,
+  "opening_hours": {
+   "sat": [
+    "11:00",
+    "23:59"
+   ],
+   "sun": [
+    "11:00",
+    "23:59"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "bolos",
+   "familia",
+   "niños",
+   "amigos",
+   "activo",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Bowling%20Chamart%C3%ADn%2C%20Madrid",
+  "description": "Bolera clásica dentro de la estación de Chamartín.",
+  "is_verified": false
+ },
+ {
+  "id": "533e206c-7764-55d8-a0e0-f97acdd86ca0",
+  "name": "Bowling Ilusiona Plenilunio",
+  "category": "bolera",
+  "neighborhood": "San Blas",
+  "address": "Calle de Aracne, 3 (C. C. Plenilunio)",
+  "lat": 40.4466,
+  "lng": -3.5868,
+  "price_level": 1,
+  "avg_cost_eur": 8,
+  "avg_duration_min": 75,
+  "opening_hours": {
+   "sat": [
+    "11:00",
+    "23:59"
+   ],
+   "sun": [
+    "11:00",
+    "23:59"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "bolos",
+   "familia",
+   "niños",
+   "amigos",
+   "activo",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Centro%20Comercial%20Plenilunio%2C%20Madrid",
+  "description": "Bolera en el centro comercial Plenilunio (coordenadas aprox.).",
+  "is_verified": false
+ },
+ {
+  "id": "7be5a352-6536-582f-ac14-2d2f90422cf3",
+  "name": "Bowling Ilusiona Islazul",
+  "category": "bolera",
+  "neighborhood": "Carabanchel",
+  "address": "Calle de la Calderilla, 1 (C. C. Islazul)",
+  "lat": 40.3638,
+  "lng": -3.7375,
+  "price_level": 1,
+  "avg_cost_eur": 8,
+  "avg_duration_min": 75,
+  "opening_hours": {
+   "sat": [
+    "11:00",
+    "23:59"
+   ],
+   "sun": [
+    "11:00",
+    "23:59"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "bolos",
+   "familia",
+   "niños",
+   "amigos",
+   "activo",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Centro%20Comercial%20Islazul%2C%20Madrid",
+  "description": "Bolera en el centro comercial Islazul, en Carabanchel.",
+  "is_verified": false
+ },
+ {
+  "id": "ee463c95-dd9b-5d8d-a4f9-28754b50a4d7",
+  "name": "Parque Warner Madrid",
+  "category": "parque temático",
+  "neighborhood": "San Martín de la Vega",
+  "address": "San Martín de la Vega",
+  "lat": 40.2317,
+  "lng": -3.5943,
+  "price_level": 4,
+  "avg_cost_eur": 45,
+  "avg_duration_min": 360,
+  "opening_hours": {
+   "sat": [
+    "11:00",
+    "19:00"
+   ],
+   "sun": [
+    "11:00",
+    "19:00"
+   ]
+  },
+  "indoor": false,
+  "tags": [
+   "atracciones",
+   "familia",
+   "niños",
+   "amigos",
+   "activo",
+   "dia-completo",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Parque%20Warner%20Madrid%2C%20Madrid",
+  "description": "Parque temático de Warner Bros. con montañas rusas, zona infantil y espectáculos; abre por temporadas, mira el calendario.",
+  "is_verified": false
+ },
+ {
+  "id": "914f64ec-5010-53f2-a85c-908dc2948ede",
+  "name": "Madrid SnowZone",
+  "category": "ocio",
+  "neighborhood": "Arroyomolinos",
+  "address": "C. C. Madrid Xanadú, Arroyomolinos",
+  "lat": 40.2992,
+  "lng": -3.9275,
+  "price_level": 3,
+  "avg_cost_eur": 35,
+  "avg_duration_min": 120,
+  "opening_hours": {
+   "sat": [
+    "10:00",
+    "22:00"
+   ],
+   "sun": [
+    "10:00",
+    "22:00"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "familia",
+   "niños",
+   "amigos",
+   "activo",
+   "deporte",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Madrid%20SnowZone%20Xanad%C3%BA%2C%20Madrid",
+  "description": "Pista de nieve cubierta todo el año en Xanadú, para esquiar, hacer snow y jugar en la nieve.",
+  "is_verified": false
+ },
+ {
+  "id": "ecee6cf7-a659-5c6d-afd0-97a89081bf47",
+  "name": "Atlantis Aquarium Madrid",
+  "category": "acuario",
+  "neighborhood": "Arroyomolinos",
+  "address": "Calle Puerto de Navacerrada (C. C. Madrid Xanadú, puerta 4), Arroyomolinos",
+  "lat": 40.2992,
+  "lng": -3.9275,
+  "price_level": 2,
+  "avg_cost_eur": 18,
+  "avg_duration_min": 90,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "20:00"
+   ],
+   "sun": [
+    "12:00",
+    "20:00"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "animales",
+   "familia",
+   "niños",
+   "naturaleza",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Atlantis%20Aquarium%20Madrid%2C%20Madrid",
+  "description": "Acuario dentro de Xanadú. Abre a diario de 12:00 a 20:00 (puede cambiar en festivos).",
+  "is_verified": false
+ },
+ {
+  "id": "63b5e7d9-2630-53c0-a060-7fdb87cc8835",
+  "name": "Parque Europa",
+  "category": "parque",
+  "neighborhood": "Torrejón de Ardoz",
+  "address": "Torrejón de Ardoz",
+  "lat": 40.4469,
+  "lng": -3.4528,
+  "price_level": 0,
+  "avg_cost_eur": 0,
+  "avg_duration_min": 150,
+  "opening_hours": {
+   "sat": [
+    "10:00",
+    "20:00"
+   ],
+   "sun": [
+    "10:00",
+    "20:00"
+   ]
+  },
+  "indoor": false,
+  "tags": [
+   "naturaleza",
+   "familia",
+   "niños",
+   "atracciones",
+   "fotogenico",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Parque%20Europa%20Torrej%C3%B3n%20de%20Ardoz%2C%20Madrid",
+  "description": "Gran parque con réplicas de monumentos europeos, lago y zonas infantiles.",
   "is_verified": false
  }
 ]

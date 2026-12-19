@@ -58,24 +58,33 @@ Reglas:
 - Nunca afirmes disponibilidad, precios ni horarios en tiempo real: son estimaciones. verify_note recuerda confirmarlos.
 - No reservas ni compras nada: solo recomiendas y organizas.
 - reason es una sola frase que explica por qué la parada encaja con lo que pidió la persona.
-- Algunos lugares traen "resenas" (media de valoraciones de personas de Planazo). A igualdad de encaje, prefiere los mejor valorados y ten en cuenta lo que destacan (p. ej. colas, ideal con niños). No inventes valoraciones.`
+- Algunos lugares traen "resenas" (media de valoraciones de personas de Planazo). A igualdad de encaje, prefiere los mejor valorados y ten en cuenta lo que destacan (p. ej. colas, ideal con niños). No inventes valoraciones.
+- Los lugares con la etiqueta "por-confirmar" tienen sesiones y precio sin comprobar: si eliges uno, dilo en "reason" (mirar la cartelera antes de ir).
+- Si "Cómo quiere sentirse" pide cine, teatro, títeres, magia, bolos, escape room o atracciones, incluye un sitio de esa categoría o etiqueta si encaja en horario y presupuesto.`
 
 function candidates(places: Place[], p: Prefs, ratings: Map<string, Rating> = new Map(), disliked: Set<string> = new Set()): Place[] {
   const days: Day[] = p.day === 'both' ? ['sat', 'sun'] : [p.day]
   const avoid = new Set(p.constraints.avoidNeighborhoods ?? [])
   const budget = p.budget * (p.constraints.cheaper ? 0.6 : 1)
+  const wishes = WISHES.filter(([re]) => re.test(p.mood)).map(([, tag]) => tag) // "llévanos al cine", "algo de magia"...
   // Solo lugares cerca del punto de salida (o del centro): así un plan en Madrid no mezcla pueblos de las escapadas, y una escapada se queda en su pueblo.
   const from = p.constraints.origin ?? SOL
   return places
     .filter((x) => kmBetween(from, x) <= 14 && !disliked.has(x.id)) // lo que la persona valoró con 1-2 estrellas no se le vuelve a proponer
     .filter((x) => days.some((d) => x.opening_hours?.[d]) && x.avg_cost_eur <= budget && !avoid.has(x.neighborhood))
     .filter((x) => !p.constraints.rain || x.indoor || x.category === 'restaurante' || x.category === 'bar')
-    .map((x) => ({ x, s: p.interests.filter((i) => x.tags.includes(i)).length * 2 + (p.companions && x.tags.includes(p.companions) ? 1 : 0) + (FOOD.has(x.category) ? 1 : 0) + ratingBoost(ratings.get(x.id)) }))
+    .map((x) => ({ x, s: p.interests.filter((i) => x.tags.includes(i)).length * 2 + (p.companions && x.tags.includes(p.companions) ? 1 : 0) + (FOOD.has(x.category) ? 1 : 0) + ratingBoost(ratings.get(x.id)) + (wishes.some((w) => x.tags.includes(w)) ? 4 : 0) }))
     .sort((a, b) => b.s - a.s)
     .slice(0, 30)
     .map(({ x }) => x)
 }
 const FOOD = new Set(['restaurante', 'bar', 'mercado', 'cafetería'])
+/** Deseos concretos de ocio en "cómo quiere sentirse" → etiqueta de los lugares (igual que en src/lib/planner.ts). */
+const WISHES: [RegExp, string][] = [
+  [/t[ií]teres|marioneta/i, 'titeres'], [/teatro|t[ií]teres|musical|espect[aá]culo|circo/i, 'espectaculo'], [/\bcine\b|peli/i, 'cine'], [/magia|mago/i, 'magia'],
+  [/bolos|bolera/i, 'bolos'], [/escape|enigma/i, 'escape'], [/atracci|parque tem[aá]tico|monta[nñ]a rusa|warner/i, 'atracciones'],
+  [/animal|zoo|acuario/i, 'animales'], [/niñ|peque|hij|crí?os/i, 'niños'],
+]
 /** Media bayesiana (prior 3,8): entre -1,5 y +1,5 puntos al elegir candidatos. */
 const ratingBoost = (r: Rating | undefined) => r ? Math.max(-1.5, Math.min(1.5, (Number(r.bayes) - 3.8) * 1.5)) : 0
 const SOL = { lat: 40.4169, lng: -3.7035 }

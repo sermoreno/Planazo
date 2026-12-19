@@ -146,7 +146,7 @@ function findSlot(t: string, it: Itinerary) {
   if (scored[0]) return scored[0].s
   for (const [re, idx] of ORDINALS) if (re.test(t)) return it.slots[idx(it.slots.length)]
   // Por categoría: "el museo", "el restaurante", "la comida"
-  const cat = /museo/.test(t) ? 'museo' : /restaurante|comida|comer/.test(t) ? 'restaurante' : /mercado/.test(t) ? 'mercado' : /parque/.test(t) ? 'parque' : null
+  const cat = /museo/.test(t) ? 'museo' : /restaurante|comida|comer/.test(t) ? 'restaurante' : /mercado/.test(t) ? 'mercado' : /parque/.test(t) ? 'parque' : /teatro|titere/.test(t) ? 'teatro' : /\bcine\b/.test(t) ? 'cine' : /bolera|bolos/.test(t) ? 'bolera' : null
   return cat ? it.slots.find((s) => norm(getPlace(s.place_id)?.category ?? '').includes(cat)) : undefined
 }
 
@@ -161,6 +161,16 @@ const regen = (it: Itinerary, prefs: Preferences): Itinerary | null => {
   const n = generateLocal(prefs)
   return n.slots.length ? { ...it, prefs, slots: n.slots, title: n.title, source: 'local' } : null
 }
+
+const WISHES: [RegExp, string][] = [
+  [/\bcine\b|peli/, 'una sesión de cine'],
+  [/titere|marioneta/, 'un teatro de títeres'],
+  [/teatro|musical|circo/, 'un teatro'],
+  [/magia|mago/, 'un espectáculo de magia'],
+  [/bolos|bolera/, 'una bolera'],
+  [/escape room|\bescape\b/, 'un escape room'],
+  [/atraccion|parque tematico|montana rusa|warner/, 'un parque de atracciones'],
+]
 
 const FAQ: [RegExp, string, string[]][] = [
   [/premium|suscrip|pagar|precio de la app|cuanto cuesta|de pago|tarifa/, 'Premium costará 4,99 €/mes (precio provisional) e incluye planes guardados ilimitados, planes de fin de semana completo e ideas nuevas cada viernes, sin permanencia. Aún no se cobra: en Precios puedes pulsar «Quiero Premium» para apuntarte, sin tarjeta.', ['¿Qué incluye Gratis?', '¿Cómo guardo un plan?']],
@@ -200,6 +210,13 @@ export function localReply(raw: string, it: Itinerary | null, weather: string | 
   if (/barat|ahorr|caro|econom|menos dinero|pasta|low cost|gratis/.test(t)) {
     const next = adjust(it, 'cheaper')
     return ok(`Listo, más barato: de ${euros(totalCost(it))} a ${next ? euros(totalCost(next)) : ''} por persona.`, next, 'Tu plan ya es de lo más económico que encuentro. 💸', ['Otra zona'])
+  }
+  // Deseos concretos de ocio: cine, teatro, títeres, magia, bolos, escape room, atracciones (y si vais con niños, plan en familia)
+  const wish = WISHES.find(([re]) => re.test(t))
+  if (wish) {
+    const kids = /\bnin[oa]s?\b|peque|hij|famil|crio|crias|chaval|carrito/.test(t)
+    const prefs = { ...it.prefs, mood: `${it.prefs.mood} ${raw}`.trim(), companions: kids ? 'familia' as const : it.prefs.companions }
+    return ok(`¡Hecho! He metido ${wish[1]} en el plan${kids ? ' pensando en los peques' : ''}. Las sesiones y precios de estos sitios están por confirmar: mira la cartelera antes de ir.`, regen(it, prefs), `No encuentro ${wish[1]} que encaje con este plan. Prueba con otro horario o presupuesto.`, ['Vamos con niños', 'Hazlo más barato'])
   }
   if (/niñ|peque|hij|famil|crio|crias|chaval|carrito/.test(t))
     return ok('¡Plan en familia! He buscado sitios pensados para peques y a un ritmo más cómodo.', regen(it, { ...it.prefs, companions: 'familia', interests: it.prefs.interests }), 'No encuentro un plan familiar con estas condiciones. Prueba a subir un poco el presupuesto.', ['Empieza a llover', 'Más tranquilo'])

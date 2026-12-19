@@ -3,7 +3,7 @@
  * ordena por proximidad y respeta presupuesto y horario de apertura.
  * La Edge Function `generate-plan` usa el mismo contrato de salida (slots).
  */
-import { PLACES, getPlace } from './places'
+import { PLACES, getPlace, unconfirmed } from './places'
 import { ratingBonus } from './reviews'
 import type { Day, Interest, Itinerary, Place, Preferences, Slot } from './types'
 import { distanceKm, toMin, toTime, uid, walkMinutes } from './utils'
@@ -12,6 +12,7 @@ const FOOD = new Set(['restaurante', 'bar', 'mercado', 'cafetería'])
 const NIGHT = new Set(['club de jazz', 'tablao'])
 const SOL = { lat: 40.4169, lng: -3.7035 }
 const VERIFY = 'Estimación: confirma horario y precio antes de ir.'
+const VERIFY_SHOW = 'Precio y sesiones por confirmar: mira la cartelera y reserva antes de ir.'
 
 const MOOD_RULES: [RegExp, string, string][] = [
   [/relaj|tranquil|descon|calma|paz|descans/i, 'tranquilo', 'desconectar'],
@@ -24,7 +25,18 @@ const MOOD_RULES: [RegExp, string, string][] = [
   [/sorpr|distint|nuevo|diferente|alternativ/i, 'alternativo', 'algo diferente'],
   [/niñ|peque|hij|famil|cr[ií]as|chaval/i, 'niños', 'disfrutar con los peques'],
   [/animal|zoo|acuario|delf/i, 'animales', 'ver animales'],
+  [/t[ií]teres|marioneta/i, 'titeres', 'ver títeres'],
+  [/magia|mago/i, 'magia', 'ver magia'],
+  [/teatro|t[ií]teres|musical|espect[aá]culo|funci[oó]n|circo/i, 'espectaculo', 'ver un espectáculo'],
+  [/\bcine\b|peli|pel[ií]cula/i, 'cine', 'ver una peli'],
+  [/bolos|bolera/i, 'bolos', 'jugar a los bolos'],
+  [/escape|enigma|acertijo/i, 'escape', 'resolver un escape room'],
+  [/atracci|parque tem[aá]tico|monta[nñ]a rusa|warner/i, 'atracciones', 'subir a las atracciones'],
 ]
+
+/** Sitios de función con butaca: con uno al día suele bastar, salvo que se pidan expresamente. */
+const SHOW = ['espectaculo', 'cine', 'magia']
+const CONCRETE = new Set(['titeres', 'animales', 'espectaculo', 'cine', 'magia', 'bolos', 'escape', 'atracciones'])
 
 const INTEREST_LABEL: Record<Interest, string> = {
   cultura: 'cultura', naturaleza: 'naturaleza', gastronomia: 'buena mesa', nocturno: 'plan nocturno', deporte: 'moverte', mercadillos: 'mercadillos',
@@ -55,7 +67,7 @@ function rng(seed: number) {
 function score(p: Place, prefs: Preferences, mood: { tag: string }[], clock: number, rand: () => number) {
   let s = 0
   for (const i of prefs.interests) if (p.tags.includes(i)) s += 3
-  for (const m of mood) if (p.tags.includes(m.tag)) s += m.tag === 'animales' ? 4 : 2 // 'animales' es un deseo muy concreto
+  for (const m of mood) if (p.tags.includes(m.tag)) s += CONCRETE.has(m.tag) ? 4 : 2 // deseos muy concretos (ver animales, ir al cine, magia...)
   if (prefs.companions && p.tags.includes(prefs.companions)) s += 1.5
   if (prefs.companions === 'familia') s += p.tags.includes('niños') ? 2.5 : p.tags.includes('familia') ? 0 : -1.5
   else if (p.tags.includes('dia-completo') && !prefs.interests.length) s -= 1.5 // los parques temáticos, solo si encajan
@@ -128,7 +140,8 @@ export function buildDay(prefs: Preferences, day: Day, opts: BuildOpts = {}): Sl
         .map((p) => {
           const travel = prev ? walkMinutes(distanceKm(prev, p)) : 0
           const fromOrigin = !prev && prefs.constraints.origin ? walkMinutes(distanceKm(prefs.constraints.origin, p)) : 0
-          const start = Math.max(a.at, clock + travel)
+          const opens = p.opening_hours[day] ? toMin(p.opening_hours[day]![0]) : 0
+          const start = Math.max(a.at, clock + travel, opens) // si abre algo más tarde (teatros, títeres...), se espera a la apertura
           return { p, travel, fromOrigin, start, end: start + p.avg_duration_min }
         })
         .filter((c) => isOpen(c.p, day, c.start, c.end) && c.end <= endLimit && c.travel <= maxTravel && c.start - a.at <= 90)
@@ -139,6 +152,9 @@ export function buildDay(prefs: Preferences, day: Day, opts: BuildOpts = {}): Sl
           if (a.kind !== 'sunset' && c.p.tags.includes('atardecer')) s -= 2.5 // guardar miradores para el atardecer
           if (!late && a.kind !== 'meal' && (NIGHT.has(c.p.category) || (c.p.category === 'bar' && c.p.tags.includes('nocturno')))) s -= 3
           s -= usedCats.filter((k) => k === c.p.category).length * 2.5 // variedad
+          const done = slots.map((x) => getPlace(x.place_id)?.tags ?? [])
+          for (const m of mood) if (CONCRETE.has(m.tag) && c.p.tags.includes(m.tag) && done.some((t) => t.includes(m.tag))) s -= 4 // el deseo ya está cumplido
+          if (SHOW.some((t) => c.p.tags.includes(t)) && done.some((t) => SHOW.some((x) => t.includes(x)))) s -= 3 // no dos funciones seguidas
           if (a.kind !== 'meal' && isFood(c.p) && c.p.category !== 'mercado') s -= c.p.category === 'cafetería' && a.kind === 'free' ? 1.5 : 4
           if (prefs.companions === 'familia' && (c.p.category === 'bar' || NIGHT.has(c.p.category))) s -= 2.5
           if (a.kind === 'sunset') s += c.p.tags.includes('atardecer') ? 6 : c.p.category === 'mirador' ? 3 : 0
@@ -163,7 +179,7 @@ export function buildDay(prefs: Preferences, day: Day, opts: BuildOpts = {}): Sl
 function makeSlot(p: Place, prefs: Preferences, day: Day, start: number, _travel: number, travelFromPrev: number | null, reason: string): Slot {
   return {
     id: uid(), day, place_id: p.id, start_time: toTime(start), end_time: toTime(start + p.avg_duration_min),
-    title: p.name, reason, est_cost: costFor(p, prefs), duration_min: p.avg_duration_min, verify_note: VERIFY,
+    title: p.name, reason, est_cost: costFor(p, prefs), duration_min: p.avg_duration_min, verify_note: unconfirmed(p) ? VERIFY_SHOW : VERIFY,
     travel_min_from_prev: travelFromPrev,
   }
 }

@@ -6,6 +6,7 @@ import { CircleMarker, MapContainer, Marker, Polygon, Polyline, TileLayer, Toolt
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { placePhoto } from '@/lib/photos'
+import { unconfirmed } from '@/lib/places'
 import { walkingRoute, type Route } from '@/lib/routing'
 import type { Place } from '@/lib/types'
 import { TILES, TILES_ATTR, TILES_MAX_ZOOM, TILES_SUBDOMAINS } from '@/lib/tiles'
@@ -231,7 +232,7 @@ export default function Explore() {
                     <TripCard title={loop.label} subtitle={`${loop.points.length - 1} paradas en orden de cercanía`} active={trip?.id === 'loop'} trip={trip?.id === 'loop' ? trip : null} loading={loading && trip?.id === 'loop'} onClick={() => showTrip(loop)} />
                   )}
                   {zone.places.map((p) => (
-                    <TripCard key={p.id} title={`${zone.hub.label} → ${p.name}`} subtitle={`${p.category} · ${euros(p.avg_cost_eur)}`} active={trip?.id === 'hub-' + p.id} trip={trip?.id === 'hub-' + p.id ? trip : null} loading={loading && trip?.id === 'hub-' + p.id} onClick={() => { setPlace(p); tripFromHub(p) }} />
+                    <TripCard key={p.id} title={`${zone.hub.label} → ${p.name}`} subtitle={`${p.category} · ${unconfirmed(p) ? 'precio por confirmar' : euros(p.avg_cost_eur)}`} active={trip?.id === 'hub-' + p.id} trip={trip?.id === 'hub-' + p.id ? trip : null} loading={loading && trip?.id === 'hub-' + p.id} onClick={() => { setPlace(p); tripFromHub(p) }} />
                   ))}
                 </div>
               )}
@@ -275,7 +276,7 @@ function PlaceRow({ p, zone, active, onClick, trip, loading }: { p: Place; zone:
       </div>
       <div className="min-w-0 flex-1">
         <p className="truncate font-extrabold">{p.name}</p>
-        <p className="truncate text-xs font-semibold text-noche-600">{p.category.charAt(0).toUpperCase() + p.category.slice(1)} · {euros(p.avg_cost_eur)}{p.avg_cost_eur > 0 && ' aprox.'} · {durationLabel(p.avg_duration_min)}<RatingText placeId={p.id} /></p>
+        <p className="truncate text-xs font-semibold text-noche-600">{p.category.charAt(0).toUpperCase() + p.category.slice(1)} · {unconfirmed(p) ? 'Precio por confirmar' : <>{euros(p.avg_cost_eur)}{p.avg_cost_eur > 0 && ' aprox.'}</>} · {durationLabel(p.avg_duration_min)}<RatingText placeId={p.id} /></p>
         <p className="mt-1 line-clamp-2 text-[13px] leading-snug text-noche-600">{p.description}</p>
         <p className="mt-1 flex items-center gap-1 text-xs font-bold text-noche">
           <Footprints className="h-3.5 w-3.5" aria-hidden />
