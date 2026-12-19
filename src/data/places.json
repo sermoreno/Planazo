@@ -4850,5 +4850,914 @@
   "external_url": "https://www.openstreetmap.org/search?query=De%20Pino%20a%20Pino%20Navacerrada%2C%20Madrid",
   "description": "Parque de aventura en los árboles en el valle de la Barranca, con circuitos desde 5 años. Reserva antes (ubicación aprox.).",
   "is_verified": false
+ },
+ {
+  "id": "c312e793-9dbd-5918-ae86-c3503729febe",
+  "name": "Golem Madrid",
+  "category": "cine",
+  "neighborhood": "Argüelles",
+  "address": "Calle de Martín de los Heros, 14",
+  "lat": 40.4247,
+  "lng": -3.7146,
+  "price_level": 2,
+  "avg_cost_eur": 9,
+  "avg_duration_min": 120,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "23:30"
+   ],
+   "sun": [
+    "12:00",
+    "23:30"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "cine",
+   "cultura",
+   "solo",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Golem%20Madrid%2C%20Madrid",
+  "description": "Cine de versión original en la calle de los cines de Plaza de España. (ubicación aprox.)",
+  "is_verified": false
+ },
+ {
+  "id": "ad0ba1d3-2482-5842-ac53-8d2f73f767cc",
+  "name": "Renoir Plaza de España",
+  "category": "cine",
+  "neighborhood": "Argüelles",
+  "address": "Calle de Martín de los Heros, 12",
+  "lat": 40.4245,
+  "lng": -3.7143,
+  "price_level": 2,
+  "avg_cost_eur": 9,
+  "avg_duration_min": 120,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "23:30"
+   ],
+   "sun": [
+    "12:00",
+    "23:30"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "cine",
+   "cultura",
+   "solo",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Renoir%20Plaza%20de%20Espa%C3%B1a%2C%20Madrid",
+  "description": "Multicine de versión original junto a Plaza de España. (ubicación aprox.)",
+  "is_verified": false
+ },
+ {
+  "id": "5a3bb7c3-1c7d-53c3-a8d1-8663a1da7bb1",
+  "name": "Cines Princesa",
+  "category": "cine",
+  "neighborhood": "Argüelles",
+  "address": "Calle de la Princesa, 3",
+  "lat": 40.4243,
+  "lng": -3.713,
+  "price_level": 2,
+  "avg_cost_eur": 9,
+  "avg_duration_min": 120,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "23:30"
+   ],
+   "sun": [
+    "12:00",
+    "23:30"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "cine",
+   "cultura",
+   "amigos",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Cines%20Princesa%2C%20Madrid",
+  "description": "Multicine clásico de Plaza de España, con estrenos y versión original. (ubicación aprox.)",
+  "is_verified": false
+ },
+ {
+  "id": "d9a4b584-ecef-5d3d-ab1b-f768f2abceeb",
+  "name": "Palacio de la Prensa",
+  "category": "cine",
+  "neighborhood": "Centro",
+  "address": "Plaza del Callao, 4",
+  "lat": 40.4203,
+  "lng": -3.7058,
+  "price_level": 2,
+  "avg_cost_eur": 9,
+  "avg_duration_min": 120,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "23:30"
+   ],
+   "sun": [
+    "12:00",
+    "23:30"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "cine",
+   "familia",
+   "niños",
+   "amigos",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Palacio%20de%20la%20Prensa%2C%20Madrid",
+  "description": "Cine histórico de 1924 en Callao, con estrenos en salas grandes. (ubicación aprox.)",
+  "is_verified": false
+ },
+ {
+  "id": "ca85e1b8-f992-5694-a295-6da220b2f00e",
+  "name": "Cine Paz",
+  "category": "cine",
+  "neighborhood": "Chamberí",
+  "address": "Calle de Fuencarral, 125",
+  "lat": 40.431,
+  "lng": -3.7028,
+  "price_level": 2,
+  "avg_cost_eur": 9,
+  "avg_duration_min": 120,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "23:30"
+   ],
+   "sun": [
+    "12:00",
+    "23:30"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "cine",
+   "familia",
+   "amigos",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Cine%20Paz%2C%20Madrid",
+  "description": "Cine de barrio de toda la vida en Fuencarral, ahora de mk2, con estrenos. (ubicación aprox.)",
+  "is_verified": false
+ },
+ {
+  "id": "3b973dbe-77ef-59f5-aa0f-3978e2d2997b",
+  "name": "Cinesa Proyecciones",
+  "category": "cine",
+  "neighborhood": "Chamberí",
+  "address": "Calle de Fuencarral, 136",
+  "lat": 40.4314,
+  "lng": -3.7032,
+  "price_level": 2,
+  "avg_cost_eur": 9,
+  "avg_duration_min": 120,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "23:30"
+   ],
+   "sun": [
+    "12:00",
+    "23:30"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "cine",
+   "familia",
+   "niños",
+   "amigos",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Cinesa%20Proyecciones%2C%20Madrid",
+  "description": "Multicine de estrenos en Fuencarral, junto a Quevedo.",
+  "is_verified": false
+ },
+ {
+  "id": "03b30d1b-b585-5701-a181-ef24363061b3",
+  "name": "Yelmo Palafox Luxury",
+  "category": "cine",
+  "neighborhood": "Chamberí",
+  "address": "Calle de Luchana, 15",
+  "lat": 40.43,
+  "lng": -3.7008,
+  "price_level": 2,
+  "avg_cost_eur": 9,
+  "avg_duration_min": 120,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "23:30"
+   ],
+   "sun": [
+    "12:00",
+    "23:30"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "cine",
+   "pareja",
+   "amigos",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Yelmo%20Palafox%20Luxury%2C%20Madrid",
+  "description": "Cine de butacas reclinables en el antiguo Palafox, junto a Bilbao.",
+  "is_verified": false
+ },
+ {
+  "id": "598d8cbb-4729-5a46-aa99-ad08b5496c8f",
+  "name": "Verdi Madrid",
+  "category": "cine",
+  "neighborhood": "Chamberí",
+  "address": "Calle de Bravo Murillo, 28",
+  "lat": 40.4365,
+  "lng": -3.7035,
+  "price_level": 2,
+  "avg_cost_eur": 9,
+  "avg_duration_min": 120,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "23:30"
+   ],
+   "sun": [
+    "12:00",
+    "23:30"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "cine",
+   "cultura",
+   "solo",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Verdi%20Madrid%2C%20Madrid",
+  "description": "Cine de versión original junto a Quevedo y Canal. (ubicación aprox.)",
+  "is_verified": false
+ },
+ {
+  "id": "55646c2e-00f6-51bb-a856-2e611d634dbb",
+  "name": "Pequeño Cine Estudio",
+  "category": "cine",
+  "neighborhood": "Chamberí",
+  "address": "Calle de Magallanes, 1",
+  "lat": 40.4337,
+  "lng": -3.7058,
+  "price_level": 2,
+  "avg_cost_eur": 9,
+  "avg_duration_min": 120,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "23:30"
+   ],
+   "sun": [
+    "12:00",
+    "23:30"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "cine",
+   "cultura",
+   "alternativo",
+   "solo",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Peque%C3%B1o%20Cine%20Estudio%2C%20Madrid",
+  "description": "Sala de barrio con ciclos de clásicos y cine de autor. (ubicación aprox.)",
+  "is_verified": false
+ },
+ {
+  "id": "f6414971-02c5-5c63-a1f2-9fe1445da4ed",
+  "name": "Sala Berlanga",
+  "category": "cine",
+  "neighborhood": "Chamberí",
+  "address": "Calle de Andrés Mellado, 53",
+  "lat": 40.4362,
+  "lng": -3.715,
+  "price_level": 2,
+  "avg_cost_eur": 9,
+  "avg_duration_min": 120,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "23:30"
+   ],
+   "sun": [
+    "12:00",
+    "23:30"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "cine",
+   "cultura",
+   "alternativo",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Sala%20Berlanga%2C%20Madrid",
+  "description": "Sala de la Fundación SGAE con festivales y cine español. (ubicación aprox.)",
+  "is_verified": false
+ },
+ {
+  "id": "a991485c-66d0-5723-a127-ba678eaf26e1",
+  "name": "Cine Estudio del Círculo de Bellas Artes",
+  "category": "cine",
+  "neighborhood": "Centro",
+  "address": "Calle del Marqués de Casa Riera, 2",
+  "lat": 40.4185,
+  "lng": -3.6967,
+  "price_level": 2,
+  "avg_cost_eur": 9,
+  "avg_duration_min": 120,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "23:30"
+   ],
+   "sun": [
+    "12:00",
+    "23:30"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "cine",
+   "cultura",
+   "alternativo",
+   "solo",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Cine%20Estudio%20del%20C%C3%ADrculo%20de%20Bellas%20Artes%2C%20Madrid",
+  "description": "Sala del Círculo de Bellas Artes con ciclos de clásicos y cine de autor. (ubicación aprox.)",
+  "is_verified": false
+ },
+ {
+  "id": "65a03677-5d52-53b2-a4aa-c1cf16cf7db7",
+  "name": "Sala Iberia (Casa de América)",
+  "category": "cine",
+  "neighborhood": "Recoletos",
+  "address": "Plaza de Cibeles, 2",
+  "lat": 40.4197,
+  "lng": -3.6928,
+  "price_level": 2,
+  "avg_cost_eur": 9,
+  "avg_duration_min": 120,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "23:30"
+   ],
+   "sun": [
+    "12:00",
+    "23:30"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "cine",
+   "cultura",
+   "alternativo",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Sala%20Iberia%20(Casa%20de%20Am%C3%A9rica)%2C%20Madrid",
+  "description": "Sala de cine de la Casa de América, con cine iberoamericano. (ubicación aprox.)",
+  "is_verified": false
+ },
+ {
+  "id": "11bc62f4-fe31-5d94-a587-03bbf90a770c",
+  "name": "Renoir Retiro",
+  "category": "cine",
+  "neighborhood": "Retiro",
+  "address": "Calle de Narváez, 42",
+  "lat": 40.4201,
+  "lng": -3.6764,
+  "price_level": 2,
+  "avg_cost_eur": 9,
+  "avg_duration_min": 120,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "23:30"
+   ],
+   "sun": [
+    "12:00",
+    "23:30"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "cine",
+   "cultura",
+   "familia",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Renoir%20Retiro%2C%20Madrid",
+  "description": "Multicine de versión original en el barrio de Retiro.",
+  "is_verified": false
+ },
+ {
+  "id": "c4ef29f9-a56c-5812-a088-0b7230dad58a",
+  "name": "Cines Embajadores",
+  "category": "cine",
+  "neighborhood": "Arganzuela",
+  "address": "Glorieta de Santa María de la Cabeza, s/n",
+  "lat": 40.4027,
+  "lng": -3.6986,
+  "price_level": 2,
+  "avg_cost_eur": 9,
+  "avg_duration_min": 120,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "23:30"
+   ],
+   "sun": [
+    "12:00",
+    "23:30"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "cine",
+   "cultura",
+   "familia",
+   "amigos",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Cines%20Embajadores%2C%20Madrid",
+  "description": "Multicine de estrenos en versión original y doblada, junto a Embajadores. (ubicación aprox.)",
+  "is_verified": false
+ },
+ {
+  "id": "56f139ad-2ed0-55a6-a258-f3cd3b59455b",
+  "name": "Artistic Metropol",
+  "category": "cine",
+  "neighborhood": "Embajadores",
+  "address": "Calle de las Cigarreras, 6",
+  "lat": 40.404,
+  "lng": -3.704,
+  "price_level": 2,
+  "avg_cost_eur": 9,
+  "avg_duration_min": 120,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "23:30"
+   ],
+   "sun": [
+    "12:00",
+    "23:30"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "cine",
+   "familia",
+   "niños",
+   "amigos",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Artistic%20Metropol%2C%20Madrid",
+  "description": "Multicine de estrenos junto a la Tabacalera. (ubicación aprox.)",
+  "is_verified": false
+ },
+ {
+  "id": "f08bd7b0-25de-578c-a3a1-320cf4b94046",
+  "name": "Sala Equis",
+  "category": "cine",
+  "neighborhood": "La Latina",
+  "address": "Calle del Duque de Alba, 4",
+  "lat": 40.4119,
+  "lng": -3.7055,
+  "price_level": 2,
+  "avg_cost_eur": 9,
+  "avg_duration_min": 120,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "23:30"
+   ],
+   "sun": [
+    "12:00",
+    "23:30"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "cine",
+   "alternativo",
+   "amigos",
+   "pareja",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Sala%20Equis%2C%20Madrid",
+  "description": "Antiguo cine reconvertido en bar con proyecciones de cine. (ubicación aprox.)",
+  "is_verified": false
+ },
+ {
+  "id": "59ea0b82-8316-573f-a598-d6d6a4f7662b",
+  "name": "Morasol",
+  "category": "cine",
+  "neighborhood": "Chamartín",
+  "address": "Calle de Pradillo, 4",
+  "lat": 40.4455,
+  "lng": -3.6755,
+  "price_level": 2,
+  "avg_cost_eur": 9,
+  "avg_duration_min": 120,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "23:30"
+   ],
+   "sun": [
+    "12:00",
+    "23:30"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "cine",
+   "cultura",
+   "familia",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Morasol%2C%20Madrid",
+  "description": "Cine de barrio en Prosperidad. (ubicación aprox.)",
+  "is_verified": false
+ },
+ {
+  "id": "57ee0fe4-131b-5440-a6ef-bf7a93df303a",
+  "name": "Cinesa Príncipe Pío",
+  "category": "cine",
+  "neighborhood": "Moncloa",
+  "address": "Paseo de la Florida, 2 (Estación de Príncipe Pío)",
+  "lat": 40.4214,
+  "lng": -3.7189,
+  "price_level": 2,
+  "avg_cost_eur": 9,
+  "avg_duration_min": 120,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "23:30"
+   ],
+   "sun": [
+    "12:00",
+    "23:30"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "cine",
+   "familia",
+   "niños",
+   "amigos",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Cinesa%20Pr%C3%ADncipe%20P%C3%ADo%2C%20Madrid",
+  "description": "Multicine de estrenos en el centro comercial de la estación de Príncipe Pío.",
+  "is_verified": false
+ },
+ {
+  "id": "fdcdee60-9946-5e36-aa78-479dab1feda4",
+  "name": "mk2 Palacio de Hielo",
+  "category": "cine",
+  "neighborhood": "Hortaleza",
+  "address": "Calle de Silvano, 77",
+  "lat": 40.463,
+  "lng": -3.6365,
+  "price_level": 2,
+  "avg_cost_eur": 9,
+  "avg_duration_min": 120,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "23:30"
+   ],
+   "sun": [
+    "12:00",
+    "23:30"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "cine",
+   "familia",
+   "niños",
+   "amigos",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=mk2%20Palacio%20de%20Hielo%2C%20Madrid",
+  "description": "Multicine (antiguos Cines Dreams) en el centro de ocio Palacio de Hielo.",
+  "is_verified": false
+ },
+ {
+  "id": "799a038d-415f-5a49-ae60-1f6d7b44cd11",
+  "name": "Yelmo La Vaguada",
+  "category": "cine",
+  "neighborhood": "Barrio del Pilar",
+  "address": "Calle de Santiago de Compostela, s/n (C. C. La Vaguada)",
+  "lat": 40.4795,
+  "lng": -3.7095,
+  "price_level": 2,
+  "avg_cost_eur": 9,
+  "avg_duration_min": 120,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "23:30"
+   ],
+   "sun": [
+    "12:00",
+    "23:30"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "cine",
+   "familia",
+   "niños",
+   "amigos",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Yelmo%20La%20Vaguada%2C%20Madrid",
+  "description": "Multicine de estrenos en el centro comercial La Vaguada. (ubicación aprox.)",
+  "is_verified": false
+ },
+ {
+  "id": "ec5f843f-27e7-5f94-a8aa-fb981f96a385",
+  "name": "Cinesa Manoteras",
+  "category": "cine",
+  "neighborhood": "Hortaleza",
+  "address": "Avenida de Manoteras, 40 (C. C. Manoteras)",
+  "lat": 40.488,
+  "lng": -3.664,
+  "price_level": 2,
+  "avg_cost_eur": 9,
+  "avg_duration_min": 120,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "23:30"
+   ],
+   "sun": [
+    "12:00",
+    "23:30"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "cine",
+   "familia",
+   "niños",
+   "amigos",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Cinesa%20Manoteras%2C%20Madrid",
+  "description": "Multicine de estrenos en el centro comercial Manoteras. (ubicación aprox.)",
+  "is_verified": false
+ },
+ {
+  "id": "d50f2ef5-b424-511f-a92e-c624eb7dabc4",
+  "name": "Cinesa Las Rosas",
+  "category": "cine",
+  "neighborhood": "San Blas",
+  "address": "Avenida de Guadalajara, 2 (C. C. Las Rosas)",
+  "lat": 40.428,
+  "lng": -3.605,
+  "price_level": 2,
+  "avg_cost_eur": 9,
+  "avg_duration_min": 120,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "23:30"
+   ],
+   "sun": [
+    "12:00",
+    "23:30"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "cine",
+   "familia",
+   "niños",
+   "amigos",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Cinesa%20Las%20Rosas%2C%20Madrid",
+  "description": "Multicine de estrenos en el centro comercial Las Rosas. (ubicación aprox.)",
+  "is_verified": false
+ },
+ {
+  "id": "de5043cb-61e2-5000-ab14-e836d5a2a089",
+  "name": "Cinesa La Gavia",
+  "category": "cine",
+  "neighborhood": "Vallecas",
+  "address": "Calle de Adolfo Bioy Casares, 2 (C. C. La Gavia)",
+  "lat": 40.372,
+  "lng": -3.602,
+  "price_level": 2,
+  "avg_cost_eur": 9,
+  "avg_duration_min": 120,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "23:30"
+   ],
+   "sun": [
+    "12:00",
+    "23:30"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "cine",
+   "familia",
+   "niños",
+   "amigos",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Cinesa%20La%20Gavia%2C%20Madrid",
+  "description": "Multicine de estrenos en el centro comercial La Gavia. (ubicación aprox.)",
+  "is_verified": false
+ },
+ {
+  "id": "1f965202-d053-5928-a1e2-be924a58dff1",
+  "name": "Cinesa Méndez Álvaro",
+  "category": "cine",
+  "neighborhood": "Arganzuela",
+  "address": "Calle del Acanto, 2 (C. C. Méndez Álvaro)",
+  "lat": 40.3955,
+  "lng": -3.678,
+  "price_level": 2,
+  "avg_cost_eur": 9,
+  "avg_duration_min": 120,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "23:30"
+   ],
+   "sun": [
+    "12:00",
+    "23:30"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "cine",
+   "familia",
+   "niños",
+   "amigos",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Cinesa%20M%C3%A9ndez%20%C3%81lvaro%2C%20Madrid",
+  "description": "Multicine de estrenos en el centro comercial Méndez Álvaro. (ubicación aprox.)",
+  "is_verified": false
+ },
+ {
+  "id": "4e1ade62-2019-5003-aed0-a0943eeec129",
+  "name": "Yelmo Plenilunio",
+  "category": "cine",
+  "neighborhood": "San Blas",
+  "address": "Calle de Aracne, 3 (C. C. Plenilunio)",
+  "lat": 40.4466,
+  "lng": -3.5868,
+  "price_level": 2,
+  "avg_cost_eur": 9,
+  "avg_duration_min": 120,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "23:30"
+   ],
+   "sun": [
+    "12:00",
+    "23:30"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "cine",
+   "familia",
+   "niños",
+   "amigos",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Yelmo%20Plenilunio%2C%20Madrid",
+  "description": "Multicine de estrenos en el centro comercial Plenilunio. (ubicación aprox.)",
+  "is_verified": false
+ },
+ {
+  "id": "fe747de8-2e44-58fe-aa15-5a1a302a0ee2",
+  "name": "Yelmo Islazul",
+  "category": "cine",
+  "neighborhood": "Carabanchel",
+  "address": "Calle de la Calderilla, 1 (C. C. Islazul)",
+  "lat": 40.3638,
+  "lng": -3.7375,
+  "price_level": 2,
+  "avg_cost_eur": 9,
+  "avg_duration_min": 120,
+  "opening_hours": {
+   "sat": [
+    "12:00",
+    "23:30"
+   ],
+   "sun": [
+    "12:00",
+    "23:30"
+   ]
+  },
+  "indoor": true,
+  "tags": [
+   "cine",
+   "familia",
+   "niños",
+   "amigos",
+   "lluvia",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Yelmo%20Islazul%2C%20Madrid",
+  "description": "Multicine de estrenos en el centro comercial Islazul.",
+  "is_verified": false
+ },
+ {
+  "id": "fb8ed07a-3216-5a48-a8d4-08b0e4a4c6a5",
+  "name": "Autocine Madrid",
+  "category": "cine",
+  "neighborhood": "Fuencarral",
+  "address": "Calle de la Isla de Java, 2",
+  "lat": 40.4879,
+  "lng": -3.6807,
+  "price_level": 2,
+  "avg_cost_eur": 9,
+  "avg_duration_min": 120,
+  "opening_hours": {
+   "sat": [
+    "20:00",
+    "23:59"
+   ],
+   "sun": [
+    "20:00",
+    "23:59"
+   ]
+  },
+  "indoor": false,
+  "tags": [
+   "cine",
+   "familia",
+   "niños",
+   "amigos",
+   "pareja",
+   "alternativo",
+   "por-confirmar"
+  ],
+  "external_url": "https://www.openstreetmap.org/search?query=Autocine%20Madrid%2C%20Madrid",
+  "description": "Autocine: ves la película desde tu coche, al aire libre. (ubicación aprox.)",
+  "is_verified": false
  }
 ]
